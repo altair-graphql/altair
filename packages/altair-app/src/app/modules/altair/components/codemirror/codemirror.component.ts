@@ -43,7 +43,7 @@ import {
   foldKeymap,
 } from '@codemirror/language';
 
-import { tags as t } from '@lezer/highlight';
+import { Highlighter, Tag, tags as t } from '@lezer/highlight';
 import { debug } from '../../utils/logger';
 import { AltairConfig } from 'altair-graphql-core/build/config';
 
@@ -319,7 +319,7 @@ export class CodemirrorComponent
     });
     // https://github.com/codemirror/theme-one-dark/blob/848ca1e82addf4892afc895e013754805af6182a/src/one-dark.ts#L96
     const defaultHighlightStyle = HighlightStyle.define([
-      { tag: t.keyword, color: 'var(--editor-keyword-color)' },
+      { tag: [t.keyword], color: 'var(--editor-keyword-color)' },
       {
         tag: [t.name, t.deleted, t.character, t.propertyName, t.macroName],
         color: 'var(--editor-property-color)',
@@ -372,9 +372,9 @@ export class CodemirrorComponent
         color: 'var(--editor-attribute-color)',
       },
       { tag: [t.punctuation], color: 'var(--editor-punctuation-color)' },
-      { tag: t.strong, fontWeight: 'bold' },
-      { tag: t.emphasis, fontStyle: 'italic' },
-      { tag: t.strikethrough, textDecoration: 'line-through' },
+      { tag: [t.strong], fontWeight: 'bold' },
+      { tag: [t.emphasis], fontStyle: 'italic' },
+      { tag: [t.strikethrough], textDecoration: 'line-through' },
       {
         tag: [t.atom],
         color: 'var(--editor-atom-color)',
@@ -384,6 +384,28 @@ export class CodemirrorComponent
         color: 'var(--editor-string-color)',
       },
     ]);
+    const normalizeHighlightTags = (value: unknown): Tag[] => {
+      if (Array.isArray(value)) {
+        return value.flatMap(normalizeHighlightTags);
+      }
+
+      if (value && typeof value === 'object') {
+        const candidate = value as { set?: unknown; tags?: unknown };
+        if (Array.isArray(candidate.set)) {
+          return [value as Tag];
+        }
+        if (candidate.tags) {
+          return normalizeHighlightTags(candidate.tags);
+        }
+      }
+
+      return [];
+    };
+    const compatibleHighlightStyle: Highlighter = {
+      style: (tags: readonly Tag[]) =>
+        defaultHighlightStyle.style(normalizeHighlightTags(tags)),
+      scope: defaultHighlightStyle.scope,
+    };
 
     const baseExtensions = [
       Prec.low(
@@ -410,7 +432,10 @@ export class CodemirrorComponent
       search({
         top: true,
       }),
-      syntaxHighlighting(defaultHighlightStyle, { fallback: true }),
+      defaultHighlightStyle.module
+        ? EditorView.styleModule.of(defaultHighlightStyle.module)
+        : [],
+      syntaxHighlighting(compatibleHighlightStyle, { fallback: true }),
       // tooltips({ parent: document.body }),
     ];
 
