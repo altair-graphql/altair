@@ -525,8 +525,8 @@ importers:
         specifier: 4.2.2
         version: 4.2.2
       '@lezer/common':
-        specifier: 1.4.0
-        version: 1.4.0
+        specifier: 1.5.7
+        version: 1.5.7
       '@lezer/highlight':
         specifier: 1.2.3
         version: 1.2.3
@@ -610,7 +610,7 @@ importers:
         version: 1.0.3(@swc/core@1.16.18)(@types/node@25.5.0)(bufferutil@4.0.6)(codemirror@5.65.18)(encoding@0.1.13)(graphql@15.5.1)(typescript@5.9.3)(utf-8-validate@5.0.9)
       codemirror-json-schema:
         specifier: ^0.6.1
-        version: 0.6.1(@codemirror/language@6.13.1)(@codemirror/lint@6.9.7)(@codemirror/state@6.7.6)(@codemirror/view@6.43.14)(@lezer/common@1.4.0)(encoding@0.1.13)
+        version: 0.6.1(@codemirror/language@6.13.1)(@codemirror/lint@6.9.7)(@codemirror/state@6.7.6)(@codemirror/view@6.43.14)(@lezer/common@1.5.7)(encoding@0.1.13)
       comlink:
         specifier: 4.3.1
         version: 4.3.1
@@ -4594,9 +4594,6 @@ packages:
     engines: {node: '>=22'}
     peerDependencies:
       '@langchain/core': ^1.2.14
-
-  '@lezer/common@1.4.0':
-    resolution: {integrity: sha512-DVeMRoGrgn/k45oQNu189BoW4SZwgZFzJ1+1TV5j2NJ/KFC83oa/enRqZSGshyeMk5cPWMhsKs9nx+8o0unwGg==}
 
   '@lezer/common@1.5.7':
     resolution: {integrity: sha512-3+3PN+M/3xSjrlQz8/wBPOl+JYGJ+G37ZszHfnhphFwj41qPUPxsz4WEic3ZyVpL23rX1qefaGqz0lA7jGUqwg==}
@@ -21308,14 +21305,14 @@ snapshots:
       '@codemirror/language': 6.13.1
       '@codemirror/state': 6.7.6
       '@codemirror/view': 6.43.14
-      '@lezer/common': 1.4.0
+      '@lezer/common': 1.5.7
 
   '@codemirror/commands@6.11.1':
     dependencies:
       '@codemirror/language': 6.13.1
       '@codemirror/state': 6.7.6
       '@codemirror/view': 6.43.14
-      '@lezer/common': 1.4.0
+      '@lezer/common': 1.5.7
 
   '@codemirror/lang-javascript@6.2.5':
     dependencies:
@@ -21324,7 +21321,7 @@ snapshots:
       '@codemirror/lint': 6.9.7
       '@codemirror/state': 6.7.6
       '@codemirror/view': 6.43.14
-      '@lezer/common': 1.4.0
+      '@lezer/common': 1.5.7
       '@lezer/javascript': 1.0.2
 
   '@codemirror/lang-json@6.0.2':
@@ -23080,13 +23077,11 @@ snapshots:
       - undici
       - ws
 
-  '@lezer/common@1.4.0': {}
-
   '@lezer/common@1.5.7': {}
 
   '@lezer/highlight@1.2.3':
     dependencies:
-      '@lezer/common': 1.4.0
+      '@lezer/common': 1.5.7
 
   '@lezer/javascript@1.0.2':
     dependencies:
@@ -23100,7 +23095,7 @@ snapshots:
 
   '@lezer/lr@1.4.11':
     dependencies:
-      '@lezer/common': 1.4.0
+      '@lezer/common': 1.5.7
 
   '@listr2/prompt-adapter-inquirer@3.0.1(@inquirer/prompts@7.8.2(@types/node@25.5.0))(@types/node@25.5.0)(listr2@9.0.1)':
     dependencies:
@@ -29895,14 +29890,14 @@ snapshots:
       - typescript
       - utf-8-validate
 
-  codemirror-json-schema@0.6.1(@codemirror/language@6.13.1)(@codemirror/lint@6.9.7)(@codemirror/state@6.7.6)(@codemirror/view@6.43.14)(@lezer/common@1.4.0)(encoding@0.1.13):
+  codemirror-json-schema@0.6.1(@codemirror/language@6.13.1)(@codemirror/lint@6.9.7)(@codemirror/state@6.7.6)(@codemirror/view@6.43.14)(@lezer/common@1.5.7)(encoding@0.1.13):
     dependencies:
       '@changesets/changelog-github': 0.4.8(encoding@0.1.13)
       '@codemirror/language': 6.13.1
       '@codemirror/lint': 6.9.7
       '@codemirror/state': 6.7.6
       '@codemirror/view': 6.43.14
-      '@lezer/common': 1.4.0
+      '@lezer/common': 1.5.7
       '@sagold/json-pointer': 5.1.2
       '@types/json-schema': 7.0.15
       '@types/node': 20.14.10
@@ -29920,7 +29915,7 @@ snapshots:
       '@codemirror/language': 6.13.1
       '@codemirror/state': 6.7.6
       '@codemirror/view': 6.43.14
-      '@lezer/common': 1.4.0
+      '@lezer/common': 1.5.7
       '@lezer/highlight': 1.2.3
       json5: 2.2.3
       lezer-json5: 2.0.2
