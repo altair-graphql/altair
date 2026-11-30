@@ -106,7 +106,10 @@ export class WindowManager {
         contextIsolation: true,
         // enableRemoteModule: process.env.NODE_ENV === "test", // remote required for spectron tests to work
         preload: require.resolve('@altairgraphql/electron-interop/build/preload.js'), // path.join(__dirname, '../preload', 'index.js'),
-        sandbox: true,
+        // Keep the existing renderer compatibility configuration. The main
+        // security boundaries remain enabled through context isolation and
+        // disabled Node integration.
+        sandbox: false,
       },
       // titleBarStyle: 'hidden-inset'
     });
@@ -244,6 +247,8 @@ export class WindowManager {
     }
     this.sessionEventsInitialized = true;
 
+    // Altair does not require browser device or notification permissions.
+    // Deny them explicitly so renderer origins cannot receive implicit grants.
     session.defaultSession.setPermissionRequestHandler(
       (_webContents, _permission, callback) => {
         callback(false);

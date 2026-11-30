@@ -62,6 +62,8 @@ export const handleWithCustomErrors = (
 // into argv. See https://www.electronjs.org/docs/latest/api/app#event-second-instance.
 export function findCustomProtocolUrlInArgv(argv: string[]) {
   return argv.find((arg) => {
+    // Treat the protocol URL as one complete argument; never accept command
+    // line text appended to a URL received from the operating system.
     if (/[\u0000-\u0020]/.test(arg)) {
       return false;
     }
