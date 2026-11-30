@@ -23,6 +23,11 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
   }
 
   async validate(payload: JwtDto): Promise<User> {
+    if (payload.purpose) {
+      this.telemetry.incrementMetric('auth.token.validation_failure');
+      throw new UnauthorizedException();
+    }
+
     const user = await this.authService.validateUser(payload.userId);
     if (!user) {
       this.telemetry.incrementMetric('auth.token.validation_failure');

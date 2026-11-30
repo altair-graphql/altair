@@ -1,5 +1,6 @@
 export interface JwtDto {
   userId: string;
+  purpose?: string;
   /**
    * Issued at
    */
