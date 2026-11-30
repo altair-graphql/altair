@@ -61,7 +61,17 @@ export const handleWithCustomErrors = (
 // We don't know the exact position of the URL is in argv. Chromium might inject its own arguments
 // into argv. See https://www.electronjs.org/docs/latest/api/app#event-second-instance.
 export function findCustomProtocolUrlInArgv(argv: string[]) {
-  return argv.find((arg) => arg.startsWith(`${ALTAIR_CUSTOM_PROTOCOL}://`));
+  return argv.find((arg) => {
+    if (/[\u0000-\u0020]/.test(arg)) {
+      return false;
+    }
+
+    try {
+      return new URL(arg).protocol === `${ALTAIR_CUSTOM_PROTOCOL}:`;
+    } catch {
+      return false;
+    }
+  });
 }
 
 export function restartApp(app: App) {

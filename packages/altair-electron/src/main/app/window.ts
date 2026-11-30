@@ -106,7 +106,7 @@ export class WindowManager {
         contextIsolation: true,
         // enableRemoteModule: process.env.NODE_ENV === "test", // remote required for spectron tests to work
         preload: require.resolve('@altairgraphql/electron-interop/build/preload.js'), // path.join(__dirname, '../preload', 'index.js'),
-        sandbox: false,
+        sandbox: true,
       },
       // titleBarStyle: 'hidden-inset'
     });
@@ -244,6 +244,13 @@ export class WindowManager {
     }
     this.sessionEventsInitialized = true;
 
+    session.defaultSession.setPermissionRequestHandler(
+      (_webContents, _permission, callback) => {
+        callback(false);
+      }
+    );
+    session.defaultSession.setPermissionCheckHandler(() => false);
+
     if (process.env.NODE_ENV /* === 'test'*/) {
       session.defaultSession.webRequest.onBeforeRequest((details, callback) => {
         log('Before request:', details);
@@ -268,7 +275,7 @@ export class WindowManager {
         details.requestHeaders[ALTAIR_WINDOW_ID_HEADER] ??
         this.interopStateManager?.getState().activeWindowId;
       const headers = windowId
-        ? this.interopStateManager?.getWindowState(windowId)?.headers ?? []
+        ? (this.interopStateManager?.getWindowState(windowId)?.headers ?? [])
         : [];
       // Remove the altair window id header before sending the request
       delete details.requestHeaders[ALTAIR_WINDOW_ID_HEADER];
