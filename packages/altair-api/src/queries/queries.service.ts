@@ -177,6 +177,22 @@ export class QueriesService {
   }
 
   async update(userId: string, id: string, updateQueryDto: UpdateQueryDto) {
+    if (updateQueryDto.collectionId) {
+      const validCollection = await this.prisma.queryCollection.findFirst({
+        where: {
+          id: updateQueryDto.collectionId,
+          ...collectionWhereOwnerOrMember(userId),
+        },
+      });
+
+      if (!validCollection) {
+        throw new InvalidRequestException(
+          'ERR_PERM_DENIED',
+          'You do not have the permission to add a query to this collection'
+        );
+      }
+    }
+
     const res = await this.prisma.queryItem.updateMany({
       where: {
         id,
@@ -192,10 +208,10 @@ export class QueriesService {
     if (res.count) {
       this.eventService.emit(EVENTS.QUERY_UPDATE, { id });
       this.telemetry.incrementMetric('query.updated');
-    }
 
-    // add new revision
-    await this.addQueryRevision(userId, id);
+      // add new revision
+      await this.addQueryRevision(userId, id);
+    }
 
     return res;
   }
