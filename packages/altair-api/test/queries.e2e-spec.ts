@@ -193,7 +193,6 @@ describe('QueriesController', () => {
         subscriptionConnectionParams: undefined,
         subscriptionUseDefaultRequestHandler: true,
       },
-      collectionId: testCollection.id,
     };
     mockUserFn.mockReturnValue({ id: testUser2.id });
     return request(app.getHttpServer())
