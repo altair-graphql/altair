@@ -65,11 +65,21 @@ export class QueryCollectionsService {
       throw new BadRequestException('Workspace is not valid.');
     }
 
-    const workspaceOwnerId = await this.getWorkspaceOwnerId(workspaceId);
+    const workspace = await this.prisma.workspace.findFirst({
+      where: {
+        id: workspaceId,
+        ...workspaceWhereOwnerOrMember(userId),
+      },
+      select: {
+        ownerId: true,
+      },
+    });
 
-    if (!workspaceOwnerId) {
+    if (!workspace) {
       throw new BadRequestException('Workspace is not valid.');
     }
+
+    const workspaceOwnerId = workspace.ownerId;
 
     // Count number of queries
     const queryItems = await this.prisma.queryItem.findMany({
@@ -277,23 +287,6 @@ export class QueryCollectionsService {
     this.telemetry.setGauge('query_collection.list.count', cnt);
 
     return cnt;
-  }
-
-  private async getWorkspaceOwnerId(workspaceId: string) {
-    const res = await this.prisma.workspace.findFirst({
-      where: {
-        id: workspaceId,
-      },
-      select: {
-        ownerId: true, // Team owners also own team workspaces, so this should work for both team and personal workspaces
-      },
-    });
-
-    if (!res) {
-      return;
-    }
-
-    return res.ownerId;
   }
 
   /**
