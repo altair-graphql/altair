@@ -9,7 +9,6 @@ import {
   DocumentNode,
   getNamedType,
   FieldNode,
-  Visitor,
   isLeafType,
   ArgumentNode,
   ValueNode,
@@ -99,7 +98,7 @@ export const getFragmentDefinitionFromRefactorMap = (
               kind: Kind.NAME,
               value: field,
             },
-            type: fieldValue ? fieldValue.type.inspect() : '',
+            type: fieldValue ? String(fieldValue.type) : '',
           };
         }),
       },
@@ -121,7 +120,7 @@ export const refactorFieldsWithFragmentSpread = (
     ast,
     visitWithTypeInfo(typeInfo, {
       Field: {
-        enter(node) {
+        enter(node: any) {
           typeInfo.enter(node);
           const type = typeInfo.getType();
           if (type) {
@@ -133,7 +132,7 @@ export const refactorFieldsWithFragmentSpread = (
               refactorFields.every(
                 (field) =>
                   !!node.selectionSet!.selections.find(
-                    (selection) =>
+                  (selection: any) =>
                       'name' in selection && selection.name.value === field
                   )
               )
@@ -144,7 +143,7 @@ export const refactorFieldsWithFragmentSpread = (
                   ...node.selectionSet,
                   selections: [
                     ...node.selectionSet.selections.filter(
-                      (selection) =>
+                      (selection: any) =>
                         'name' in selection &&
                         !refactorFields.includes(selection.name.value)
                     ),
@@ -155,7 +154,7 @@ export const refactorFieldsWithFragmentSpread = (
             }
           }
         },
-        leave(node) {
+        leave(node: any) {
           typeInfo.leave(node);
         },
       },
@@ -198,8 +197,8 @@ export const generateTypeUsageEntries = (
     return res;
   }
 
-  const innerVisitor: Visitor<any> = {
-    enter(node) {
+  const innerVisitor: any = {
+    enter(node: any) {
       typeInfo.enter(node);
       const type = typeInfo.getType();
       node.type = type;
@@ -235,7 +234,7 @@ export const generateTypeUsageEntries = (
       }
       return node;
     },
-    leave(node) {
+    leave(node: any) {
       typeInfo.leave(node);
     },
   };
@@ -355,7 +354,7 @@ export const refactorArgumentsToVariables = (
                 const variableMapEntry = {
                   name: variableName,
                   value: argumentNodeToJS(node, variables),
-                  type: foundArg.type.inspect(),
+                  type: String(foundArg.type),
                 };
                 variablesMap[variableName] = variableMapEntry;
                 variablesPipeline.push(variableMapEntry);

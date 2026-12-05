@@ -91,7 +91,7 @@ export class DocUtils {
         description: directive.description || '',
         cat: 'directive',
         highlight: 'directive',
-        locations: directive.locations,
+        locations: [...directive.locations],
         args: directive.args?.map((arg) => ({
           name: arg.name,
           description: arg.description ?? '',

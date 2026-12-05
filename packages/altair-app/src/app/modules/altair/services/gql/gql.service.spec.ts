@@ -346,7 +346,7 @@ describe('GqlService', () => {
 
         expect(
           service.getIntrospectionSchema(
-            introspection.data as IntrospectionQuery
+            introspection.data as unknown as IntrospectionQuery
           )
         ).not.toBeNull();
       }

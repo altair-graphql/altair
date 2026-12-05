@@ -19,6 +19,7 @@ import {
   OperationDefinitionNode,
   IntrospectionQuery,
   SelectionSetNode,
+  SelectionNode,
 } from 'graphql';
 import { ContextToken } from 'graphql-language-service';
 import compress from 'graphql-query-compress';
@@ -96,22 +97,25 @@ interface IntrospectionRequestOptions
 // TODO: Remove after upgrading graphql-js to >=16.8.0, which has this depth by default.
 const TYPE_REF_DEPTH = 9;
 
-const createTypeRefSelectionSet = (depth: number): SelectionSetNode => ({
-  kind: Kind.SELECTION_SET,
-  selections: [
+const createTypeRefSelectionSet = (depth: number): SelectionSetNode => {
+  const selections: SelectionNode[] = [
     { kind: Kind.FIELD, name: { kind: Kind.NAME, value: 'kind' } },
     { kind: Kind.FIELD, name: { kind: Kind.NAME, value: 'name' } },
-    ...(depth > 0
-      ? [
-          {
-            kind: Kind.FIELD,
-            name: { kind: Kind.NAME, value: 'ofType' },
-            selectionSet: createTypeRefSelectionSet(depth - 1),
-          },
-        ]
-      : []),
-  ],
-});
+  ];
+
+  if (depth > 0) {
+    selections.push({
+      kind: Kind.FIELD,
+      name: { kind: Kind.NAME, value: 'ofType' },
+      selectionSet: createTypeRefSelectionSet(depth - 1),
+    });
+  }
+
+  return {
+    kind: Kind.SELECTION_SET,
+    selections,
+  };
+};
 
 export const getIntrospectionQueryWithDeepTypeRefs = (
   options: Parameters<typeof getIntrospectionQuery>[0]
@@ -292,7 +296,7 @@ export class GqlService {
   getEmptyDocumentNode(): DocumentNode {
     return {
       definitions: [],
-      kind: 'Document',
+      kind: Kind.DOCUMENT,
     };
   }
 
