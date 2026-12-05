@@ -195,7 +195,7 @@
             }
             @case ('field') {
               @if (
-                !(hideDeprecatedDocItems() && getField(docView)?.deprecationReason != null) &&
+                !(hideDeprecatedDocItems() && getField(docView)?.deprecationReason !== undefined) &&
                 docView.view === 'field'
               ) {
                 <app-doc-viewer-field

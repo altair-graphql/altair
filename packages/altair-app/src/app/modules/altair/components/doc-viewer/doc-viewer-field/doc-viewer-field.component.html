@@ -11,7 +11,7 @@
         [data]="data.description || ''"
       ></div>
       <app-doc-viewer-deprecated
-        [isDeprecated]="data.deprecationReason != null"
+        [isDeprecated]="data.deprecationReason !== undefined"
         [deprecatedReason]="data.deprecationReason"
       />
       <div class="doc-viewer-item-query-inner">
@@ -80,7 +80,7 @@
           ></div>
 
           <app-doc-viewer-deprecated
-            [isDeprecated]="arg.deprecationReason != null"
+            [isDeprecated]="arg.deprecationReason !== undefined"
             [deprecatedReason]="arg.deprecationReason"
           />
         </div>
