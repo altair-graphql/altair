@@ -21,6 +21,8 @@ jobs:
     strategy:
       matrix:
         os: [macos-latest, ubuntu-latest]
+    # Keep the matrix label for branch-protection check compatibility; Playwright
+    # does not support the Ubuntu version currently behind ubuntu-latest.
     runs-on: ${{ matrix.os == 'ubuntu-latest' && 'ubuntu-24.04' || matrix.os }}
     steps:
       - name: Harden the runner (Audit all outbound calls)
@@ -101,6 +103,8 @@ jobs:
     strategy:
       matrix:
         os: [macos-latest, ubuntu-latest]
+    # Keep the matrix label for branch-protection check compatibility; Playwright
+    # does not support the Ubuntu version currently behind ubuntu-latest.
     runs-on: ${{ matrix.os == 'ubuntu-latest' && 'ubuntu-24.04' || matrix.os }}
     steps:
       - name: Harden the runner (Audit all outbound calls)
