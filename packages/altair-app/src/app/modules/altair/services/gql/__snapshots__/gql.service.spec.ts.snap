@@ -76,8 +76,8 @@ GraphQLSchema {
   },
   "astNode": undefined,
   "description": undefined,
-  "extensionASTNodes": undefined,
-  "extensions": undefined,
+  "extensionASTNodes": [],
+  "extensions": {},
 }
 `;
 
@@ -85,6 +85,7 @@ exports[`GqlService > .parseQuery() > should return GraphQL document 1`] = `
 {
   "definitions": [
     {
+      "description": undefined,
       "directives": [],
       "kind": "OperationDefinition",
       "loc": {
@@ -153,8 +154,7 @@ fragment GOTHouseFields on GOTHouse {
   titles
   seats
   words
-}
-"
+}"
 `;
 
 exports[`GqlService > .refactorQuery() > should return edited query with generated name 2`] = `
