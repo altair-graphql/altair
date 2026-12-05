@@ -384,7 +384,6 @@ export class CodemirrorComponent
         color: 'var(--editor-string-color)',
       },
     ]);
-
     const baseExtensions = [
       Prec.low(
         keymap.of([
