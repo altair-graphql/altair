@@ -1,5 +1,6 @@
 import {
   getNullableType,
+  getNamedType,
   GraphQLInputObjectType,
   GraphQLInputType,
   isEnumType,
@@ -91,6 +92,7 @@ export const graphqlInputTypeToJsonSchemaType = (
       {
         type: 'array',
         items: graphqlInputTypeToJsonSchemaType(type.ofType, depth + 1),
+        description: getNamedType(type.ofType).description ?? undefined,
         default: defaultValue,
       },
       isNullableType(originalType)
