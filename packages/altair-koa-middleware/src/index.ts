@@ -47,9 +47,13 @@ export const createRouteExplorer = ({
 
   router.get(`${url}/*path`, async (ctx) => {
     const path = ctx.params.path;
-    if (path && isSandboxFrame(path)) {
-      ctx.set('Content-Security-Policy', SANDBOX_FRAME_CSP);
-    }
-    await send(ctx, path || '', { root: getDistDirectory() });
+    await send(ctx, path || '', {
+      root: getDistDirectory(),
+      setHeaders: (res, resolvedPath) => {
+        if (isSandboxFrame(resolvedPath)) {
+          res.setHeader('Content-Security-Policy', SANDBOX_FRAME_CSP);
+        }
+      },
+    });
   });
 };
