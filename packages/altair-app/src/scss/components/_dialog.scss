@@ -64,6 +64,8 @@
   width: 100%;
   border: 1px solid var(--primary-color);
   border-radius: 4px;
+  background: var(--theme-bg-color);
+  color: var(--theme-font-color);
 }
 
 .dialog-block {
