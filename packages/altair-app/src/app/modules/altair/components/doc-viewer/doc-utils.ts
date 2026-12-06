@@ -10,10 +10,11 @@ import {
 import { buildSchema } from 'graphql/utilities';
 import getRootTypes from '../../utils/get-root-types';
 import {
+  getNamedType,
   GraphQLObjectType,
-  GraphQLFieldMap,
   GraphQLType,
   GraphQLDirective,
+  GraphQLNamedType,
 } from 'graphql';
 import { generateQuery } from '../../services/gql/generateQuery';
 
@@ -41,35 +42,40 @@ export class DocUtils {
     }
 
     let searchIndex: DocumentIndexEntry[] = [];
+    const indexedTypeNames = new Set<string>();
 
     const rootTypes = getRootTypes(this.schema);
 
     // Store the indices of all the types and fields
     rootTypes.forEach((type) => {
-      searchIndex = [
-        ...searchIndex,
-        ...this.getTypeIndices(type, true, searchIndex),
-      ];
+      searchIndex.push(
+        ...this.getTypeIndices(
+          type,
+          true,
+          searchIndex,
+          indexedTypeNames
+        )
+      );
     });
 
     // Get types from typeMap into index as well, excluding the __
     const schemaTypeMap = this.schema.getTypeMap();
     Object.keys(schemaTypeMap).forEach((key) => {
       if (!/^__/.test(key)) {
-        searchIndex = [
-          ...searchIndex,
+        searchIndex.push(
           ...this.getTypeIndices(
             schemaTypeMap[key] as GraphQLObjectType,
             false,
-            searchIndex
+            searchIndex,
+            indexedTypeNames
           ),
-        ];
+        );
       }
     });
 
     // Get directives into index as well
     const directives = this.schema.getDirectives();
-    searchIndex = [...searchIndex, ...this.getDirectivesIndices(directives)];
+    searchIndex.push(...this.getDirectivesIndices(directives));
 
     this.searchIndex = searchIndex;
     return searchIndex;
@@ -119,67 +125,6 @@ export class DocUtils {
   }
 
   /**
-   * Gets the indices for fields
-   */
-  getFieldsIndices(
-    fields: GraphQLFieldMap<any, any>,
-    type: GraphQLType,
-    isQuery: boolean,
-    curIndexStack: DocumentIndexEntry[]
-  ): DocumentIndexEntry[] {
-    let index: DocumentIndexEntry[] = [];
-
-    Object.entries(fields).forEach(([, field]) => {
-      // For each field, create an entry in the index
-      const fieldIndex: DocumentIndexFieldEntry = {
-        search: field.name,
-        name: field.name,
-        description: field.description ? field.description : '',
-        // We cannot use the GraphQLArgument objects directly since
-        //  those can't be cloned using the structured cloning algorithm when
-        // sent to the worker. So we just use the required fields
-        args: field.args?.map((arg) => ({
-          name: arg.name,
-          description: arg.description ?? '',
-        })),
-        cat: 'field',
-        type: (type as GraphQLObjectType).name,
-        isQuery,
-        highlight: 'field',
-      };
-      index = [...index, fieldIndex];
-
-      // For each argument of the field, create an entry in the index for the field,
-      // searchable by the argument name
-      if (field.args && field.args.length) {
-        field.args.forEach((arg) => {
-          index = [
-            ...index,
-            {
-              ...fieldIndex,
-              search: arg.name,
-              highlight: 'argument',
-            },
-          ];
-        });
-      }
-
-      // If the field has a type, get indices for the type as well
-      if (field.type) {
-        index = [
-          ...index,
-          ...this.getTypeIndices(field.type as GraphQLObjectType, false, [
-            ...curIndexStack,
-            ...index,
-          ]).filter((val) => !!val),
-        ];
-      }
-    });
-
-    return index;
-  }
-
-  /**
    * Gets the indices for types
    * @param  {object} type the type object
    * @param  {boolean} isRoot specifies if the type is a root level type
@@ -189,46 +134,85 @@ export class DocUtils {
   getTypeIndices(
     type: GraphQLObjectType,
     isRoot: boolean,
-    curIndexStack: DocumentIndexEntry[]
+    curIndexStack: DocumentIndexEntry[],
+    indexedTypeNames = new Set(
+      curIndexStack
+        .filter((entry) => entry.cat === 'type')
+        .map((entry) => entry.name)
+    )
   ): DocumentIndexEntry[] {
-    let fields: GraphQLFieldMap<any, any> | undefined;
+    const index: DocumentIndexEntry[] = [];
+    const pendingTypes: Array<{
+      type: GraphQLNamedType;
+      isRoot: boolean;
+    }> = [{ type, isRoot }];
 
-    // If a type does not have a name, don't process it
-    if (!(type as GraphQLObjectType).name) {
-      return [];
-    }
+    while (pendingTypes.length) {
+      const current = pendingTypes.pop();
+      if (!current || !current.type.name) {
+        continue;
+      }
 
-    // If any type is already in the index, then don't process the type again
-    if (curIndexStack.some((x) => x.name === type.name && x.cat === 'type')) {
-      return [];
-    }
+      const typeName = current.type.name;
+      if (indexedTypeNames.has(typeName)) {
+        continue;
+      }
+      indexedTypeNames.add(typeName);
 
-    if (type.getFields) {
-      fields = type.getFields();
-    }
-
-    const _index: DocumentIndexEntry[] = [
-      {
-        search: type.name,
-        name: type.name,
+      index.push({
+        search: typeName,
+        name: typeName,
         cat: 'type',
-        description: type.description ? type.description : '',
-        isRoot,
+        description: current.type.description ?? '',
+        isRoot: current.isRoot,
         highlight: 'type',
-      },
-    ];
+      });
 
-    if (fields) {
-      return [
-        ..._index,
-        ...this.getFieldsIndices(fields, type, isRoot, [
-          ...curIndexStack,
-          ..._index,
-        ]).filter((val) => !!val),
-      ];
+      if (!('getFields' in current.type)) {
+        continue;
+      }
+
+      const fields = (current.type as GraphQLObjectType).getFields();
+      const childTypes: GraphQLNamedType[] = [];
+      Object.values(fields).forEach((field) => {
+        const fieldIndex: DocumentIndexFieldEntry = {
+          search: field.name,
+          name: field.name,
+          description: field.description ?? '',
+          args: field.args?.map((arg) => ({
+            name: arg.name,
+            description: arg.description ?? '',
+          })),
+          cat: 'field',
+          type: typeName,
+          isQuery: current.isRoot,
+          highlight: 'field',
+        };
+        index.push(fieldIndex);
+
+        field.args?.forEach((arg) => {
+          index.push({
+            ...fieldIndex,
+            search: arg.name,
+            highlight: 'argument',
+          });
+        });
+
+        const childType = getNamedType(field.type as GraphQLType);
+        if (childType) {
+          childTypes.push(childType);
+        }
+      });
+
+      for (let i = childTypes.length - 1; i >= 0; i--) {
+        const childType = childTypes[i];
+        if (childType) {
+          pendingTypes.push({ type: childType, isRoot: false });
+        }
+      }
     }
 
-    return _index;
+    return index;
   }
 
   /**
