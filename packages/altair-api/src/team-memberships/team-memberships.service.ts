@@ -12,7 +12,11 @@ import { InvalidRequestException } from 'src/exceptions/invalid-request.exceptio
 import { EVENTS } from 'src/common/events';
 import { CreateTeamMembershipDto } from './dto/create-team-membership.dto';
 import { UpdateTeamMembershipDto } from './dto/update-team-membership.dto';
-import { TeamInvitationStatus, TeamMemberRole } from '@altairgraphql/db';
+import {
+  Prisma,
+  TeamInvitationStatus,
+  TeamMemberRole,
+} from '@altairgraphql/db';
 import { getTelemetry } from 'src/telemetry/telemetry';
 
 const INVITATION_EXPIRY_DAYS = 7;
@@ -116,11 +120,19 @@ export class TeamMembershipsService {
       throw new BadRequestException();
     }
 
-    const res = await this.prisma.teamMembership.create({
-      data: {
+    const res = await this.prisma.$transaction(async (tx) => {
+      await this.lockTeamAndCheckMemberLimit(
+        tx,
         teamId,
-        userId: validMember.id,
-      },
+        userPlanMaxTeamMemberCount
+      );
+
+      return tx.teamMembership.create({
+        data: {
+          teamId,
+          userId: validMember.id,
+        },
+      });
     });
 
     await this.updateSubscriptionQuantity(team.ownerId);
@@ -468,8 +480,18 @@ export class TeamMembershipsService {
       throw new BadRequestException('You are already a member of this team');
     }
 
+    const teamOwnerPlan = await this.userService.getPlanConfig(
+      invitation.team.ownerId
+    );
+
     // Create membership and mark invitation as accepted atomically
     const result = await this.prisma.$transaction(async (tx) => {
+      await this.lockTeamAndCheckMemberLimit(
+        tx,
+        invitation.teamId,
+        teamOwnerPlan?.maxTeamMemberCount ?? 0
+      );
+
       const membership = await tx.teamMembership.create({
         data: {
           teamId: invitation.teamId,
@@ -497,6 +519,21 @@ export class TeamMembershipsService {
     });
 
     return result;
+  }
+
+  private async lockTeamAndCheckMemberLimit(
+    tx: Prisma.TransactionClient,
+    teamId: string,
+    maxMembers: number
+  ) {
+    await tx.$queryRaw`SELECT "id" FROM "Team" WHERE "id" = ${teamId} FOR UPDATE`;
+
+    const memberCount = await tx.teamMembership.count({
+      where: { teamId },
+    });
+    if (memberCount >= maxMembers) {
+      throw new InvalidRequestException('ERR_MAX_TEAM_MEMBER_COUNT');
+    }
   }
 
   /**

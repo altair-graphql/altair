@@ -73,6 +73,20 @@ describe('QueryCollectionsController', () => {
     return createQueryCollection(app);
   });
 
+  it('/query-collections (POST) should reject creating a collection in another users workspace', async () => {
+    mockUserFn.mockReturnValue({ id: testUser.id });
+    const testQueryCollection = await createQueryCollection(app);
+
+    mockUserFn.mockReturnValue({ id: testUser2.id });
+    return request(app.getHttpServer())
+      .post('/query-collections')
+      .send({
+        name: 'unauthorized collection',
+        workspaceId: testQueryCollection.workspaceId,
+      })
+      .expect(400);
+  });
+
   it('/query-collections (POST) should return 201 with query collection when authenticated and body is valid', () => {
     mockUserFn.mockReturnValue({ id: testUser.id });
     return createQueryCollection(app, 'test collection', [
