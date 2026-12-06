@@ -14,12 +14,30 @@ describe('DocUtils', () => {
     ).join('\n');
     const docUtils = new DocUtils();
 
-    docUtils.schema = buildSchema(`type Query { node: Type0 }\n${types}`);
+    docUtils.schema = buildSchema(
+      `schema { query: Query mutation: Mutation }
+       type Query { node: Type0 mutationRoot: Mutation }
+       type Mutation { execute: String }
+       ${types}`
+    );
 
     const index = docUtils.generateSearchIndex();
+    const directIndex = docUtils.getTypeIndices(
+      docUtils.schema.getQueryType()!,
+      true,
+      []
+    );
 
     expect(index.some((entry) => entry.name === `Type${typeCount - 1}`)).toBe(
       true
     );
+    expect(
+      directIndex.some(
+        (entry) => entry.name === `Type${typeCount - 1}` && entry.cat === 'type'
+      )
+    ).toBe(true);
+    expect(
+      index.find((entry) => entry.name === 'execute')?.isQuery
+    ).toBe(true);
   });
 });

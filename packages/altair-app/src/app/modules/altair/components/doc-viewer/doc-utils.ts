@@ -48,8 +48,9 @@ export class DocUtils {
 
     // Store the indices of all the types and fields
     rootTypes.forEach((type) => {
-      searchIndex.push(
-        ...this.getTypeIndices(
+      this.appendEntries(
+        searchIndex,
+        this.getTypeIndices(
           type,
           true,
           searchIndex,
@@ -62,23 +63,31 @@ export class DocUtils {
     const schemaTypeMap = this.schema.getTypeMap();
     Object.keys(schemaTypeMap).forEach((key) => {
       if (!/^__/.test(key)) {
-        searchIndex.push(
-          ...this.getTypeIndices(
+        this.appendEntries(
+          searchIndex,
+          this.getTypeIndices(
             schemaTypeMap[key] as GraphQLObjectType,
             false,
             searchIndex,
             indexedTypeNames
-          ),
+          )
         );
       }
     });
 
     // Get directives into index as well
     const directives = this.schema.getDirectives();
-    searchIndex.push(...this.getDirectivesIndices(directives));
+    this.appendEntries(searchIndex, this.getDirectivesIndices(directives));
 
     this.searchIndex = searchIndex;
     return searchIndex;
+  }
+
+  private appendEntries(
+    target: DocumentIndexEntry[],
+    entries: DocumentIndexEntry[]
+  ) {
+    entries.forEach((entry) => target.push(entry));
   }
 
   /**
@@ -103,20 +112,17 @@ export class DocUtils {
           description: arg.description ?? '',
         })),
       };
-      index = [...index, directiveIndex];
+      index.push(directiveIndex);
 
       // For each argument of the directive, create an entry in the index for the directive,
       // searchable by the argument name
       if (directive.args && directive.args.length) {
         directive.args.forEach((arg) => {
-          index = [
-            ...index,
-            {
-              ...directiveIndex,
-              search: arg.name,
-              highlight: 'argument',
-            },
-          ];
+          index.push({
+            ...directiveIndex,
+            search: arg.name,
+            highlight: 'argument',
+          });
         });
       }
     });
@@ -142,6 +148,15 @@ export class DocUtils {
     )
   ): DocumentIndexEntry[] {
     const index: DocumentIndexEntry[] = [];
+    const rootTypeNames = new Set(
+      [
+        this.schema?.getQueryType(),
+        this.schema?.getMutationType(),
+        this.schema?.getSubscriptionType(),
+      ]
+        .filter(Boolean)
+        .map((rootType) => rootType!.name)
+    );
     const pendingTypes: Array<{
       type: GraphQLNamedType;
       isRoot: boolean;
@@ -158,13 +173,14 @@ export class DocUtils {
         continue;
       }
       indexedTypeNames.add(typeName);
+      const currentIsRoot = current.isRoot || rootTypeNames.has(typeName);
 
       index.push({
         search: typeName,
         name: typeName,
         cat: 'type',
         description: current.type.description ?? '',
-        isRoot: current.isRoot,
+        isRoot: currentIsRoot,
         highlight: 'type',
       });
 
@@ -185,7 +201,7 @@ export class DocUtils {
           })),
           cat: 'field',
           type: typeName,
-          isQuery: current.isRoot,
+          isQuery: currentIsRoot,
           highlight: 'field',
         };
         index.push(fieldIndex);
