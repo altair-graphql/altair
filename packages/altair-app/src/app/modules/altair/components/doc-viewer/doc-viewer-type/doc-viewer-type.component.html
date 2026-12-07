@@ -30,10 +30,20 @@
         {{ 'DOCS_VALUES_TEXT' | translate }}
       </div>
       @for (item of getTypeEnumValues(data); track schemaItemTrackBy($index, item)) {
-        @if (!(hideDeprecatedDocItems() && item?.deprecationReason !== undefined)) {
+        @if (
+          !(
+            hideDeprecatedDocItems() &&
+            item?.deprecationReason !== undefined &&
+            item?.deprecationReason !== null
+          )
+        ) {
           <div
             class="doc-viewer-item doc-viewer-item-query"
-            [ngClass]="{ 'doc-viewer-item--deprecated': item.deprecationReason !== undefined }"
+            [ngClass]="{
+              'doc-viewer-item--deprecated':
+                item.deprecationReason !== undefined &&
+                item.deprecationReason !== null
+            }"
           >
             <div class="doc-viewer-item-query-inner">
               <span class="doc-viewer-item-field doc-viewer-item-value">
@@ -43,7 +53,10 @@
                 {{ item.value }}
               </span>
               <app-doc-viewer-deprecated
-                [isDeprecated]="item.deprecationReason !== undefined"
+                [isDeprecated]="
+                  item.deprecationReason !== undefined &&
+                  item.deprecationReason !== null
+                "
                 [deprecatedReason]="item.deprecationReason"
               />
             </div>
@@ -132,10 +145,20 @@
           | collectionTransform: sortFieldsTransformer : sortByOption();
         track schemaItemTrackBy($index, item)
       ) {
-        @if (!(hideDeprecatedDocItems() && item?.deprecationReason !== undefined)) {
+        @if (
+          !(
+            hideDeprecatedDocItems() &&
+            item?.deprecationReason !== undefined &&
+            item?.deprecationReason !== null
+          )
+        ) {
           <div
             class="doc-viewer-item doc-viewer-item-query"
-            [ngClass]="{ 'doc-viewer-item--deprecated': item.deprecationReason !== undefined }"
+            [ngClass]="{
+              'doc-viewer-item--deprecated':
+                item.deprecationReason !== undefined &&
+                item.deprecationReason !== null
+            }"
           >
             <div class="doc-viewer-item-query-inner">
               <span
@@ -154,7 +177,9 @@
                 ) {
                   <span
                     [ngClass]="{
-                      'doc-viewer-item--deprecated': arg.deprecationReason !== undefined,
+                      'doc-viewer-item--deprecated':
+                        arg.deprecationReason !== undefined &&
+                        arg.deprecationReason !== null,
                     }"
                   >
                     <span
@@ -188,7 +213,10 @@
               </span>
             </div>
             <app-doc-viewer-deprecated
-              [isDeprecated]="item.deprecationReason !== undefined"
+              [isDeprecated]="
+                item.deprecationReason !== undefined &&
+                item.deprecationReason !== null
+              "
               [deprecatedReason]="item.deprecationReason"
             />
             <div
