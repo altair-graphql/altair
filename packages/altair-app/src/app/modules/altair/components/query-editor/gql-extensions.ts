@@ -2,9 +2,13 @@ import { Prec } from '@codemirror/state';
 import { EditorView, keymap } from '@codemirror/view';
 import {
   graphql,
+  completion,
   fillAllFieldsCommands,
+  graphqlLanguageSupport,
+  jump,
   showInDocsCommand,
   graphqlLanguage,
+  stateExtensions,
 } from 'cm6-graphql';
 import { getNamedType, GraphQLSchema, GraphQLType } from 'graphql';
 import { ContextToken } from 'graphql-language-service';
@@ -28,6 +32,7 @@ import { RootState } from 'altair-graphql-core/build/types/state/state.interface
 export interface ExtensionsOptions {
   store: Store<RootState>;
   windowId: string;
+  schema?: GraphQLSchema;
   onShowInDocs?: (field?: string, type?: string, parentType?: string) => void;
   onFillAllFields?: (
     view: EditorView,
@@ -40,69 +45,85 @@ export interface ExtensionsOptions {
   onSelectFiles?: UploadActionWidgetOptions['onSelectFiles'];
 }
 
+export const LARGE_SCHEMA_TYPE_THRESHOLD = 1000;
+
+export const shouldDisableGraphqlLinting = (schema?: GraphQLSchema) =>
+  schema
+    ? Object.keys(schema.getTypeMap()).length > LARGE_SCHEMA_TYPE_THRESHOLD
+    : false;
+
 const noOp = () => {};
 
 export const getCodemirrorGraphqlExtensions = (opts: ExtensionsOptions) => {
-  const extensions = [
-    graphql(undefined, {
-      onShowInDocs: opts?.onShowInDocs,
-      onCompletionInfoRender: (completionItem, ctx, _item) => {
-        const description = getDescriptionFromContext(completionItem);
-        const deprecation = completionItem.isDeprecated
-          ? completionItem.deprecationReason
-          : '';
+  const graphqlOptions: NonNullable<Parameters<typeof graphql>[1]> = {
+    onShowInDocs: opts?.onShowInDocs,
+    onCompletionInfoRender: (completionItem, ctx, _item) => {
+      const description = getDescriptionFromContext(completionItem);
+      const deprecation = completionItem.isDeprecated
+        ? completionItem.deprecationReason
+        : '';
 
-        if (description || deprecation) {
-          const el = document.createElement('div');
-          if (description) {
-            const descriptionEl = document.createElement('div');
-            descriptionEl.classList.add('cm-gqlCompletionDescription');
+      if (description || deprecation) {
+        const el = document.createElement('div');
+        if (description) {
+          const descriptionEl = document.createElement('div');
+          descriptionEl.classList.add('cm-gqlCompletionDescription');
 
-            if (completionItem.type) {
-              const typeEl = document.createElement('div');
-              typeEl.classList.add('cm-gqlCompletionDescriptionType');
-              typeEl.innerHTML = `<span class="cm-gqlCompletionDescriptionTypeContent">${sanitizeHtml(
-                String(completionItem.type)
-              )}</span>`;
-              typeEl.addEventListener('mousedown', (e) => {
-                e.preventDefault();
-                if (opts?.onShowInDocs) {
-                  opts.onShowInDocs(
-                    undefined,
-                    getMaybeNamedType(completionItem.type)?.name
-                  );
-                }
-              });
+          if (completionItem.type) {
+            const typeEl = document.createElement('div');
+            typeEl.classList.add('cm-gqlCompletionDescriptionType');
+            typeEl.innerHTML = `<span class="cm-gqlCompletionDescriptionTypeContent">${sanitizeHtml(
+              String(completionItem.type)
+            )}</span>`;
+            typeEl.addEventListener('mousedown', (e) => {
+              e.preventDefault();
+              if (opts?.onShowInDocs) {
+                opts.onShowInDocs(
+                  undefined,
+                  getMaybeNamedType(completionItem.type)?.name
+                );
+              }
+            });
 
-              descriptionEl.appendChild(typeEl);
-            }
-
-            const descriptionContentEl = document.createElement('div');
-            descriptionContentEl.classList.add('cm-gqlCompletionDescriptionContent');
-            descriptionContentEl.innerHTML = sanitizeHtml(description);
-
-            descriptionEl.appendChild(descriptionContentEl);
-
-            el.appendChild(descriptionEl);
+            descriptionEl.appendChild(typeEl);
           }
 
-          if (deprecation) {
-            const deprecationEl = document.createElement('div');
-            deprecationEl.classList.add('cm-gqlCompletionDeprecation');
-            deprecationEl.innerHTML = `<span class="cm-gqlCompletionDeprecationTag">Deprecated</span> ${sanitizeHtml(
-              deprecation
-            )}`;
+          const descriptionContentEl = document.createElement('div');
+          descriptionContentEl.classList.add('cm-gqlCompletionDescriptionContent');
+          descriptionContentEl.innerHTML = sanitizeHtml(description);
 
-            el.appendChild(deprecationEl);
-          }
-
-          return el;
+          descriptionEl.appendChild(descriptionContentEl);
+          el.appendChild(descriptionEl);
         }
 
-        return null;
-      },
-      onFillAllFields: opts?.onFillAllFields,
-    }),
+        if (deprecation) {
+          const deprecationEl = document.createElement('div');
+          deprecationEl.classList.add('cm-gqlCompletionDeprecation');
+          deprecationEl.innerHTML = `<span class="cm-gqlCompletionDeprecationTag">Deprecated</span> ${sanitizeHtml(
+            deprecation
+          )}`;
+          el.appendChild(deprecationEl);
+        }
+
+        return el;
+      }
+
+      return null;
+    },
+    onFillAllFields: opts?.onFillAllFields,
+  };
+
+  const graphqlExtensions = shouldDisableGraphqlLinting(opts.schema)
+    ? [
+        graphqlLanguageSupport(),
+        completion,
+        jump,
+        stateExtensions(opts.schema, graphqlOptions),
+      ]
+    : graphql(undefined, graphqlOptions);
+
+  const extensions = [
+    ...graphqlExtensions,
     Prec.high(
       keymap.of([
         {
