@@ -19,8 +19,8 @@ export class CreateQueryCollectionDto implements ICreateQueryCollectionDto {
   name!: string;
 
   @IsOptional()
-  // @ValidateNested({ each: true })
   @IsArray()
+  @ValidateNested({ each: true })
   @ApiProperty()
   @Type(() => CreateQuerySansCollectionIdDto)
   queries?: CreateQuerySansCollectionIdDto[];

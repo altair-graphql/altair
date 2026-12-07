@@ -92,7 +92,12 @@ export class QueryCollectionsService {
     const workspaceOwnerPlanMaxQueryCount =
       workspaceOwnerPlanConfig?.maxQueryCount ?? 0;
 
-    const createQueryCollectionDtoQueries = createQueryCollectionDto.queries || [];
+    const createQueryCollectionDtoQueries = (createQueryCollectionDto.queries || []).map(
+      ({ name, content }) => ({
+        name,
+        content,
+      })
+    );
     if (
       queryItems.length + createQueryCollectionDtoQueries.length >
       workspaceOwnerPlanMaxQueryCount
