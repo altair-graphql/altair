@@ -7,6 +7,7 @@ import {
 } from '@angular/core';
 import { SortByOptions } from 'altair-graphql-core/build/types/state/collection.interfaces';
 import { GraphQLSchema, GraphQLArgument, GraphQLField } from 'graphql';
+import { hasDeprecationReason } from '../deprecation-utils';
 
 @Component({
   selector: 'app-doc-viewer-field',
@@ -16,6 +17,8 @@ import { GraphQLSchema, GraphQLArgument, GraphQLField } from 'graphql';
   standalone: false,
 })
 export class DocViewerFieldComponent {
+  readonly isDeprecated = hasDeprecationReason;
+
   readonly data = input<GraphQLField<unknown, unknown>>();
   readonly gqlSchema = input<GraphQLSchema>();
   readonly parentType = input('');
