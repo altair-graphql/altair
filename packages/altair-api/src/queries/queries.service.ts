@@ -264,7 +264,33 @@ export class QueriesService {
    */
   async unsharePublicQuery(userId: string, queryId: string) {
     const result = await this.prisma.sharedQuery.deleteMany({
-      where: { queryId, sharedBy: userId },
+      where: {
+        queryId,
+        OR: [
+          { sharedBy: userId },
+          {
+            query: {
+              collection: {
+                workspace: {
+                  team: {
+                    OR: [
+                      { ownerId: userId },
+                      {
+                        TeamMemberships: {
+                          some: {
+                            userId,
+                            role: 'ADMIN',
+                          },
+                        },
+                      },
+                    ],
+                  },
+                },
+              },
+            },
+          },
+        ],
+      },
     });
     this.telemetry.incrementMetric('query.share.revoke');
     return result;
