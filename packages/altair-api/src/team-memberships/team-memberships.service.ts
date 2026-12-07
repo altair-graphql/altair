@@ -12,7 +12,11 @@ import { InvalidRequestException } from 'src/exceptions/invalid-request.exceptio
 import { EVENTS } from 'src/common/events';
 import { CreateTeamMembershipDto } from './dto/create-team-membership.dto';
 import { UpdateTeamMembershipDto } from './dto/update-team-membership.dto';
-import { Prisma, TeamInvitationStatus, TeamMemberRole } from '@altairgraphql/db';
+import {
+  Prisma,
+  TeamInvitationStatus,
+  TeamMemberRole,
+} from '@altairgraphql/db';
 import { getTelemetry } from 'src/telemetry/telemetry';
 
 const INVITATION_EXPIRY_DAYS = 7;
@@ -117,7 +121,11 @@ export class TeamMembershipsService {
     }
 
     const res = await this.prisma.$transaction(async (tx) => {
-      await this.lockTeamAndCheckMemberLimit(tx, teamId, userPlanMaxTeamMemberCount);
+      await this.lockTeamAndCheckMemberLimit(
+        tx,
+        teamId,
+        userPlanMaxTeamMemberCount
+      );
 
       return tx.teamMembership.create({
         data: {
