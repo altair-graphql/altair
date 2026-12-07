@@ -3,6 +3,7 @@ import { BadRequestException, Injectable, NotFoundException } from '@nestjs/comm
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { PrismaService } from 'nestjs-prisma';
 import { UserService } from 'src/auth/user/user.service';
+import { TeamMembershipsService } from 'src/team-memberships/team-memberships.service';
 import { EVENTS } from 'src/common/events';
 import { InvalidRequestException } from 'src/exceptions/invalid-request.exception';
 import { CreateQueryDto } from './dto/create-query.dto';
@@ -22,6 +23,7 @@ export class QueriesService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly userService: UserService,
+    private readonly teamMembershipsService: TeamMembershipsService,
     private readonly eventService: EventEmitter2
   ) {}
 
@@ -177,11 +179,30 @@ export class QueriesService {
   }
 
   async update(userId: string, id: string, updateQueryDto: UpdateQueryDto) {
+    const query = updateQueryDto.collectionId
+      ? await this.prisma.queryItem.findFirst({
+          where: {
+            id,
+            ...queryItemWhereOwnerOrMember(userId),
+          },
+          select: {
+            collection: {
+              select: {
+                workspaceId: true,
+              },
+            },
+          },
+        })
+      : undefined;
+
     if (updateQueryDto.collectionId) {
       const validCollection = await this.prisma.queryCollection.findFirst({
         where: {
           id: updateQueryDto.collectionId,
           ...collectionWhereOwnerOrMember(userId),
+        },
+        select: {
+          workspaceId: true,
         },
       });
 
@@ -189,6 +210,16 @@ export class QueriesService {
         throw new InvalidRequestException(
           'ERR_PERM_DENIED',
           'You do not have the permission to add a query to this collection'
+        );
+      }
+
+      if (
+        query &&
+        query.collection.workspaceId !== validCollection.workspaceId
+      ) {
+        await this.assertCanMoveFromWorkspace(
+          userId,
+          query.collection.workspaceId
         );
       }
     }
@@ -214,6 +245,25 @@ export class QueriesService {
     }
 
     return res;
+  }
+
+  private async assertCanMoveFromWorkspace(
+    userId: string,
+    workspaceId: string
+  ) {
+    const workspace = await this.prisma.workspace.findUnique({
+      where: { id: workspaceId },
+      select: { teamId: true },
+    });
+
+    if (workspace?.teamId) {
+      await this.teamMembershipsService.assertTeamRole(
+        userId,
+        workspace.teamId,
+        ['OWNER', 'ADMIN'],
+        'Only team owners and admins can move team content between workspaces.'
+      );
+    }
   }
 
   async remove(userId: string, id: string) {

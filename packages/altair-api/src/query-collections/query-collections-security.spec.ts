@@ -3,6 +3,7 @@ import { EventEmitter2 } from '@nestjs/event-emitter';
 import { PrismaService } from 'nestjs-prisma';
 import { UserService } from 'src/auth/user/user.service';
 import { TeamsService } from 'src/teams/teams.service';
+import { TeamMembershipsService } from 'src/team-memberships/team-memberships.service';
 import { QueryCollectionsService } from './query-collections.service';
 
 describe('QueryCollectionsService security', () => {
@@ -28,6 +29,7 @@ describe('QueryCollectionsService security', () => {
         getPlanConfig: vi.fn().mockResolvedValue({ maxQueryCount: 10 }),
       } as unknown as UserService,
       {} as TeamsService,
+      {} as TeamMembershipsService,
       { emit: vi.fn() } as unknown as EventEmitter2
     );
   });

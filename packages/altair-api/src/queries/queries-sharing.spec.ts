@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { PrismaService } from 'nestjs-prisma';
 import { UserService } from 'src/auth/user/user.service';
+import { TeamMembershipsService } from 'src/team-memberships/team-memberships.service';
 import { QueriesService } from './queries.service';
 
 describe('QueriesService public sharing', () => {
@@ -13,6 +14,7 @@ describe('QueriesService public sharing', () => {
     service = new QueriesService(
       { sharedQuery: { deleteMany } } as unknown as PrismaService,
       {} as UserService,
+      {} as TeamMembershipsService,
       {} as EventEmitter2
     );
   });

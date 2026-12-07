@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { PrismaService } from 'nestjs-prisma';
 import { UserService } from 'src/auth/user/user.service';
+import { TeamMembershipsService } from 'src/team-memberships/team-memberships.service';
 import { QueriesService } from './queries.service';
 
 describe('QueriesService', () => {
@@ -11,7 +12,11 @@ describe('QueriesService', () => {
       findFirst: ReturnType<typeof vi.fn>;
     };
     queryItem: {
+      findFirst: ReturnType<typeof vi.fn>;
       updateMany: ReturnType<typeof vi.fn>;
+    };
+    workspace: {
+      findUnique: ReturnType<typeof vi.fn>;
     };
   };
 
@@ -21,7 +26,11 @@ describe('QueriesService', () => {
         findFirst: vi.fn(),
       },
       queryItem: {
+        findFirst: vi.fn(),
         updateMany: vi.fn(),
+      },
+      workspace: {
+        findUnique: vi.fn(),
       },
     };
     service = new QueriesService(
@@ -29,6 +38,7 @@ describe('QueriesService', () => {
       {
         getPlanConfig: vi.fn(),
       } as unknown as UserService,
+      {} as TeamMembershipsService,
       new EventEmitter2()
     );
   });
@@ -69,6 +79,40 @@ describe('QueriesService', () => {
           ],
         },
       },
+      select: {
+        workspaceId: true,
+      },
     });
+  });
+
+  it('rejects a team member moving a query out of the team workspace', async () => {
+    prisma.queryItem.findFirst.mockResolvedValue({
+      collection: { workspaceId: 'team-workspace-id' },
+    });
+    prisma.queryCollection.findFirst.mockResolvedValue({
+      workspaceId: 'personal-workspace-id',
+    });
+    prisma.workspace.findUnique.mockResolvedValue({ teamId: 'team-id' });
+
+    const teamMembershipsService = {
+      assertTeamRole: vi
+        .fn()
+        .mockRejectedValue(new Error('team owner or admin required')),
+    };
+    service = new QueriesService(
+      prisma as unknown as PrismaService,
+      {
+        getPlanConfig: vi.fn(),
+      } as unknown as UserService,
+      teamMembershipsService as unknown as TeamMembershipsService,
+      new EventEmitter2()
+    );
+
+    await expect(
+      service.update('member-id', 'query-id', {
+        collectionId: 'personal-collection-id',
+      })
+    ).rejects.toThrow('team owner or admin required');
+    expect(prisma.queryItem.updateMany).not.toHaveBeenCalled();
   });
 });

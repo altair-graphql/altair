@@ -3,6 +3,7 @@ import { PrismaService } from 'nestjs-prisma';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { EVENTS } from 'src/common/events';
 import { TeamsService } from 'src/teams/teams.service';
+import { TeamMembershipsService } from 'src/team-memberships/team-memberships.service';
 import { InvalidRequestException } from 'src/exceptions/invalid-request.exception';
 import { UserService } from 'src/auth/user/user.service';
 import { CreateQueryCollectionDto } from './dto/create-query-collection.dto';
@@ -24,6 +25,7 @@ export class QueryCollectionsService {
     private readonly prisma: PrismaService,
     private readonly userService: UserService,
     private readonly teamsService: TeamsService,
+    private readonly teamMembershipsService: TeamMembershipsService,
     private readonly eventService: EventEmitter2
   ) {}
 
@@ -264,6 +266,10 @@ export class QueryCollectionsService {
       }
     }
 
+    if (targetWorkspaceId !== collection.workspaceId) {
+      await this.assertCanMoveFromWorkspace(userId, collection.workspaceId);
+    }
+
     const res = await this.prisma.queryCollection.update({
       where: { id },
       data: {
@@ -278,6 +284,25 @@ export class QueryCollectionsService {
     this.eventService.emit(EVENTS.COLLECTION_UPDATE, { id });
 
     return res;
+  }
+
+  private async assertCanMoveFromWorkspace(
+    userId: string,
+    workspaceId: string
+  ) {
+    const workspace = await this.prisma.workspace.findUnique({
+      where: { id: workspaceId },
+      select: { teamId: true },
+    });
+
+    if (workspace?.teamId) {
+      await this.teamMembershipsService.assertTeamRole(
+        userId,
+        workspace.teamId,
+        ['OWNER', 'ADMIN'],
+        'Only team owners and admins can move team content between workspaces.'
+      );
+    }
   }
 
   async count(userId: string, ownOnly = true) {
