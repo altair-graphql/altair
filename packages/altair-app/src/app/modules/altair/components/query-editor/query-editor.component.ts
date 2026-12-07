@@ -24,7 +24,11 @@ import {
 } from 'altair-graphql-core/build/types/state/variable.interfaces';
 import { QueryEditorState } from 'altair-graphql-core/build/types/state/query.interfaces';
 import { Compartment, EditorState, Extension } from '@codemirror/state';
-import { getCodemirrorGraphqlExtensions, noOpCommand } from './gql-extensions';
+import {
+  getCodemirrorGraphqlExtensions,
+  noOpCommand,
+  shouldDisableGraphqlLinting,
+} from './gql-extensions';
 import { posToOffset } from '../../utils/editor/helpers';
 import { startCompletion } from '@codemirror/autocomplete';
 import { Command, EditorView, keymap, lineNumbers } from '@codemirror/view';
@@ -152,12 +156,20 @@ export class QueryEditorComponent implements OnInit, AfterViewInit {
   lineNumbersCompartment = new Compartment();
 
   editorExtensions: Extension[] = this.graphqlExtension();
+  private largeSchemaLintingDisabled = false;
 
   updateWidgetTimeout?: ReturnType<typeof setTimeout>;
 
   constructor() {
     effect(() => {
       const gqlSchema = this.gqlSchema();
+      const disableLinting = shouldDisableGraphqlLinting(gqlSchema);
+      if (disableLinting !== this.largeSchemaLintingDisabled) {
+        this.largeSchemaLintingDisabled = disableLinting;
+        if (this.editor?.view) {
+          this.editorExtensions = this.graphqlExtension();
+        }
+      }
       // If there is a new schema, update the editor schema
       if (gqlSchema) {
         this.updateNewEditorSchema(gqlSchema);
@@ -296,6 +308,7 @@ export class QueryEditorComponent implements OnInit, AfterViewInit {
       ...getCodemirrorGraphqlExtensions({
         store: this.store,
         windowId: this.windowId(),
+        schema: this.gqlSchema(),
         onShowInDocs: (field, type, parentType) => {
           this.zone.run(() => {
             if (field && parentType) {
