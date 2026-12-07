@@ -41,7 +41,7 @@ export class DocUtils {
       return [];
     }
 
-    let searchIndex: DocumentIndexEntry[] = [];
+    const searchIndex: DocumentIndexEntry[] = [];
     const indexedTypeNames = new Set<string>();
 
     const rootTypes = getRootTypes(this.schema);
@@ -96,7 +96,7 @@ export class DocUtils {
   getDirectivesIndices(
     directives: readonly GraphQLDirective[]
   ): DocumentIndexEntry[] {
-    let index: DocumentIndexEntry[] = [];
+    const index: DocumentIndexEntry[] = [];
 
     directives.forEach((directive) => {
       // For each directive, create an entry in the index
