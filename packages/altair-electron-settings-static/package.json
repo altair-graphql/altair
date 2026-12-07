@@ -1,6 +1,6 @@
 {
   "name": "@altairgraphql/electron-settings-static",
-  "version": "8.5.12",
+  "version": "8.5.13",
   "private": true,
   "main": "./build/index.js",
   "devDependencies": {

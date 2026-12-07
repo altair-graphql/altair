@@ -1,6 +1,6 @@
 {
   "name": "altair-graphql-plugin-ai",
-  "version": "8.5.12",
+  "version": "8.5.13",
   "type": "module",
   "scripts": {
     "dev": "vite",
