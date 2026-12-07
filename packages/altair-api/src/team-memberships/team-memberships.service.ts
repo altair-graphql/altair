@@ -12,11 +12,7 @@ import { InvalidRequestException } from 'src/exceptions/invalid-request.exceptio
 import { EVENTS } from 'src/common/events';
 import { CreateTeamMembershipDto } from './dto/create-team-membership.dto';
 import { UpdateTeamMembershipDto } from './dto/update-team-membership.dto';
-import {
-  Prisma,
-  TeamInvitationStatus,
-  TeamMemberRole,
-} from '@altairgraphql/db';
+import { Prisma, TeamInvitationStatus, TeamMemberRole } from '@altairgraphql/db';
 import { getTelemetry } from 'src/telemetry/telemetry';
 
 const INVITATION_EXPIRY_DAYS = 7;
@@ -121,11 +117,7 @@ export class TeamMembershipsService {
     }
 
     const res = await this.prisma.$transaction(async (tx) => {
-      await this.lockTeamAndCheckMemberLimit(
-        tx,
-        teamId,
-        userPlanMaxTeamMemberCount
-      );
+      await this.lockTeamAndCheckMemberLimit(tx, teamId, userPlanMaxTeamMemberCount);
 
       return tx.teamMembership.create({
         data: {
@@ -419,22 +411,15 @@ export class TeamMembershipsService {
   }
 
   /**
-   * List pending invitations for a team. Only owner or team members can view.
+   * List pending invitations for a team. Only owner or admins can view.
    */
   async listInvitations(userId: string, teamId: string) {
-    // Validate user can access team
-    const validMember = await this.prisma.teamMembership.findFirst({
-      where: { userId, teamId },
-    });
-    const validOwner = await this.prisma.team.findFirst({
-      where: { id: teamId, ownerId: userId },
-    });
-    if (!validMember && !validOwner) {
-      throw new InvalidRequestException(
-        'ERR_PERM_DENIED',
-        'You do not have permission to view team invitations.'
-      );
-    }
+    await this.assertTeamRole(
+      userId,
+      teamId,
+      ['OWNER', 'ADMIN'],
+      'You do not have permission to view team invitations.'
+    );
 
     return this.prisma.teamInvitation.findMany({
       where: {
@@ -442,14 +427,24 @@ export class TeamMembershipsService {
         status: TeamInvitationStatus.PENDING,
         expiresAt: { gt: new Date() },
       },
+      select: {
+        id: true,
+        teamId: true,
+        email: true,
+        role: true,
+        invitedBy: true,
+        status: true,
+        expiresAt: true,
+        createdAt: true,
+        updatedAt: true,
+      },
       orderBy: { createdAt: 'desc' },
     });
   }
 
   /**
-   * Accept a team invitation using the token. The accepting user must be
-   * authenticated. If the invitation was sent to a different email, the
-   * invitation is still accepted (email is used for routing, not enforcement).
+   * Accept a team invitation using the token. The accepting user's email must
+   * match the email address the invitation was sent to.
    */
   async acceptInvitation(userId: string, token: string) {
     const invitation = await this.prisma.teamInvitation.findUnique({
@@ -470,6 +465,13 @@ export class TeamMembershipsService {
         data: { status: TeamInvitationStatus.EXPIRED },
       });
       throw new BadRequestException('Invitation has expired');
+    }
+
+    const user = await this.userService.mustGetUser(userId);
+    if (user.email.toLowerCase() !== invitation.email.toLowerCase()) {
+      throw new ForbiddenException(
+        'This invitation was issued to a different email address.'
+      );
     }
 
     // Check if already a member
