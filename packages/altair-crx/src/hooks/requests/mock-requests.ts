@@ -1,3 +1,4 @@
+import { OperationTypeNode } from 'graphql';
 import { GraphQLRequest } from '../../types';
 
 export const mockRequests: GraphQLRequest[] = [
@@ -10,7 +11,7 @@ export const mockRequests: GraphQLRequest[] = [
     size: 45300,
     time: 145,
     url: 'https://api.example.com/graphql',
-    queryType: 'query',
+    queryType: OperationTypeNode.QUERY,
     requestHeaders: {
       'X-GraphQL-Token': 'asd7-237s-' + Math.random(),
     },
@@ -67,7 +68,7 @@ export const mockRequests: GraphQLRequest[] = [
     size: 12300,
     time: 45,
     url: 'https://api.example.com/graphql',
-    queryType: 'mutation',
+    queryType: OperationTypeNode.MUTATION,
     requestHeaders: {
       'X-GraphQL-Token': 'asd7-237s-' + Math.random(),
     },
@@ -85,7 +86,7 @@ export const mockRequests: GraphQLRequest[] = [
     size: 2300,
     time: 12,
     url: 'https://api.example.com/graphql',
-    queryType: 'subscription',
+    queryType: OperationTypeNode.SUBSCRIPTION,
     requestHeaders: {
       'X-GraphQL-Token': 'asd7-237s-' + Math.random(),
     },
@@ -103,7 +104,7 @@ export const mockRequests: GraphQLRequest[] = [
     size: 2300,
     time: 12,
     url: 'https://api.example.com/graphql',
-    queryType: 'query',
+    queryType: OperationTypeNode.QUERY,
     requestHeaders: {
       'X-GraphQL-Token': 'asd7-237s-' + Math.random(),
     },
@@ -121,7 +122,7 @@ export const mockRequests: GraphQLRequest[] = [
     size: 2300,
     time: 12,
     url: 'https://api.example.com/graphql',
-    queryType: 'query',
+    queryType: OperationTypeNode.QUERY,
     requestHeaders: {
       'X-GraphQL-Token': 'asd7-237s-' + Math.random(),
     },
@@ -139,7 +140,7 @@ export const mockRequests: GraphQLRequest[] = [
     size: 2300,
     time: 12,
     url: 'https://api.example.com/graphql',
-    queryType: 'query',
+    queryType: OperationTypeNode.QUERY,
     requestHeaders: {
       'X-GraphQL-Token': 'asd7-237s-' + Math.random(),
     },
@@ -157,7 +158,7 @@ export const mockRequests: GraphQLRequest[] = [
     size: 2300,
     time: 12,
     url: 'https://api.example.com/graphql',
-    queryType: 'query',
+    queryType: OperationTypeNode.QUERY,
     requestHeaders: {
       'X-GraphQL-Token': 'asd7-237s-' + Math.random(),
     },
@@ -175,7 +176,7 @@ export const mockRequests: GraphQLRequest[] = [
     size: 2300,
     time: 12,
     url: 'https://api.example.com/graphql',
-    queryType: 'query',
+    queryType: OperationTypeNode.QUERY,
     requestHeaders: {
       'X-GraphQL-Token': 'asd7-237s-' + Math.random(),
     },
@@ -193,7 +194,7 @@ export const mockRequests: GraphQLRequest[] = [
     size: 2300,
     time: 12,
     url: 'https://api.example.com/graphql',
-    queryType: 'mutation',
+    queryType: OperationTypeNode.MUTATION,
     requestHeaders: {
       'X-GraphQL-Token': 'asd7-237s-' + Math.random(),
     },
@@ -211,7 +212,7 @@ export const mockRequests: GraphQLRequest[] = [
     size: 2300,
     time: 12,
     url: 'https://api.example.com/graphql',
-    queryType: 'query',
+    queryType: OperationTypeNode.QUERY,
     requestHeaders: {
       'X-GraphQL-Token': 'asd7-237s-' + Math.random(),
     },

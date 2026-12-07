@@ -1,4 +1,9 @@
-import { Kind, OperationDefinitionNode, parse } from 'graphql';
+import {
+  Kind,
+  OperationDefinitionNode,
+  OperationTypeNode,
+  parse,
+} from 'graphql';
 import { array, object, optional, string, union, unknown } from 'zod/v4';
 import * as prettier from 'prettier/standalone';
 import prettierGraphql from 'prettier/plugins/graphql';
@@ -201,7 +206,7 @@ export const getRequest = async (request: chrome.devtools.network.Request) => {
     size: request.response.content.size,
     time: request.time,
     url: request.request.url,
-    queryType: getMainQueryType(requestContents) ?? 'query',
+    queryType: getMainQueryType(requestContents) ?? OperationTypeNode.QUERY,
     requestHeaders: request.request.headers.reduce(
       (acc, header) => ({ ...acc, [header.name]: header.value }),
       {}
