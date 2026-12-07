@@ -14,6 +14,7 @@ import {
   isInterfaceType,
 } from 'graphql';
 import { RelatedOperation, ParentTypeInfo } from '../models';
+import { hasDeprecationReason } from '../deprecation-utils';
 
 @Component({
   selector: 'app-doc-viewer-type',
@@ -23,6 +24,8 @@ import { RelatedOperation, ParentTypeInfo } from '../models';
   standalone: false,
 })
 export class DocViewerTypeComponent {
+  readonly isDeprecated = hasDeprecationReason;
+
   readonly data = input<GraphQLNamedType>();
   readonly gqlSchema = input<GraphQLSchema>();
   readonly sortByOption = input<SortByOptions>('none');

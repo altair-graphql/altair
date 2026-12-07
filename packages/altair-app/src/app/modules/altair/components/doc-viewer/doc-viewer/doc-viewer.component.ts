@@ -29,6 +29,7 @@ import { getDocUtilsWorkerAsyncClass } from './worker-helper';
 import { SortByOptions } from 'altair-graphql-core/build/types/state/collection.interfaces';
 import { DEFAULT_OPTIONS } from 'altair-graphql-core/build/config/defaults';
 import { debounce } from 'lodash-es';
+import { hasDeprecationReason } from '../deprecation-utils';
 
 @UntilDestroy()
 @Component({
@@ -37,6 +38,8 @@ import { debounce } from 'lodash-es';
   standalone: false,
 })
 export class DocViewerComponent {
+  readonly isDeprecated = hasDeprecationReason;
+
   private gqlService = inject(GqlService);
 
   readonly gqlSchema = input<GraphQLSchema>();

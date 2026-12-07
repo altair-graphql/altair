@@ -197,8 +197,7 @@
               @if (
                 !(
                   hideDeprecatedDocItems() &&
-                  getField(docView)?.deprecationReason !== undefined &&
-                  getField(docView)?.deprecationReason !== null
+                  isDeprecated(getField(docView)?.deprecationReason)
                 ) &&
                 docView.view === 'field'
               ) {
