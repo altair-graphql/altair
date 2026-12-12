@@ -8,6 +8,7 @@
     "@altairgraphql/app": "workspace:*",
     "@types/escape-html": "1.0.4",
     "@types/node": "catalog:",
+    "@types/serialize-javascript": "5.0.4",
     "altair-graphql-core": "workspace:*",
     "dts-bundle-generator": "^9.5.1",
     "esbuild": "^0.28.2",
