@@ -48,6 +48,7 @@ import { cspAsString } from '../utils/csp';
 import { SENTRY_CSP_REPORT_URI } from '../constants';
 import { InteropStateManager } from '../interop-state-manager';
 import { isTrustedMainWindowSender } from '../utils/ipc-security';
+import { resolveProtocolFilePath } from '../utils/protocol-path';
 
 export class WindowManager {
   private instance?: BrowserWindow;
@@ -439,7 +440,7 @@ export class WindowManager {
      */
     protocol.handle(ALTAIR_CUSTOM_PROTOCOL, async (request) => {
       const requestDirectory = getDistDirectory();
-      const originalFilePath = path.join(
+      const originalFilePath = resolveProtocolFilePath(
         requestDirectory,
         new url.URL(request.url).pathname
       );
