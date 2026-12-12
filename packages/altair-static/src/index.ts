@@ -16,6 +16,14 @@ export interface RenderOptions extends AltairConfigOptions {
   serveInitialOptionsInSeperateRequest?: boolean | string;
 }
 
+const escapeScriptCharacters = (value: string) =>
+  value
+    .replace(/</g, '\\u003C')
+    .replace(/>/g, '\\u003E')
+    .replace(/&/g, '\\u0026')
+    .replace(/\u2028/g, '\\u2028')
+    .replace(/\u2029/g, '\\u2029');
+
 function objectToJSLiteral(obj: unknown, indent = 0): string {
   const spaces = '  '.repeat(indent);
   const innerSpaces = '  '.repeat(indent + 1);
@@ -27,10 +35,9 @@ function objectToJSLiteral(obj: unknown, indent = 0): string {
 
   // Handle strings - always use template literals
   if (typeof obj === 'string') {
-    const escaped = obj
-      .replace(/\\/g, '\\\\')
-      .replace(/`/g, '\\`')
-      .replace(/\${/g, '\\${');
+    const escaped = escapeScriptCharacters(
+      obj.replace(/\\/g, '\\\\').replace(/`/g, '\\`').replace(/\${/g, '\\${')
+    );
     return '`' + escaped + '`';
   }
 
@@ -54,7 +61,9 @@ function objectToJSLiteral(obj: unknown, indent = 0): string {
       const isValidIdentifier = /^[a-zA-Z_$][a-zA-Z0-9_$]*$/.test(key);
       const keyStr = isValidIdentifier
         ? key
-        : `'${key.replace(/\\/g, '\\\\').replace(/'/g, "\\'")}'`;
+        : `'${escapeScriptCharacters(
+            key.replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/\n/g, '\\n')
+          )}'`;
       return `${innerSpaces}${keyStr}: ${valueStr}`;
     });
 
@@ -63,6 +72,14 @@ function objectToJSLiteral(obj: unknown, indent = 0): string {
 
   return String(obj);
 }
+
+const escapeHtmlAttribute = (value: string) =>
+  value
+    .replace(/&/g, '&amp;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
 
 /**
  * Render Altair Initial options as a string using the provided renderOptions
@@ -101,23 +118,33 @@ export const renderAltair = (options: RenderOptions = {}) => {
           ? options.serveInitialOptionsInSeperateRequest
           : 'initial_options.js';
       return altairHtml
-        .replace(/<base.*>/, `<base href="${baseURL}">`)
-        .replace('<style>', `<style nonce="${options.cspNonce ?? ''}">`)
+        .replace(/<base.*>/, `<base href="${escapeHtmlAttribute(baseURL)}">`)
+        .replace(
+          '<style>',
+          `<style nonce="${escapeHtmlAttribute(options.cspNonce ?? '')}">`
+        )
         .replace(
           '</body>',
           () =>
-            `<script type="module" nonce="${options.cspNonce ?? ''}" src="${scriptName.replace(/["'<>=]/g, '')}"></script></body>`
+            `<script type="module" nonce="${escapeHtmlAttribute(
+              options.cspNonce ?? ''
+            )}" src="${scriptName.replace(/["'<>=]/g, '')}"></script></body>`
         );
     }
   }
 
   return altairHtml
-    .replace(/<base.*>/, `<base href="${baseURL}">`)
-    .replace('<style>', `<style nonce="${options.cspNonce ?? ''}">`)
+    .replace(/<base.*>/, `<base href="${escapeHtmlAttribute(baseURL)}">`)
+    .replace(
+      '<style>',
+      `<style nonce="${escapeHtmlAttribute(options.cspNonce ?? '')}">`
+    )
     .replace(
       '</body>',
       () =>
-        `<script type="module" nonce="${options.cspNonce ?? ''}">${initialOptions}</script></body>`
+        `<script type="module" nonce="${escapeHtmlAttribute(
+          options.cspNonce ?? ''
+        )}">${initialOptions}</script></body>`
     );
 };
 
