@@ -67,7 +67,7 @@ describe('renderInitSnippet', () => {
           total
           select {
            myField1
-           myField2     
+           myField2
           }
         }
       }`,
@@ -93,7 +93,7 @@ describe('renderInitSnippet', () => {
           total
           select {
            myField1
-           myField2     
+           myField2
           }
         }
       }`,
@@ -123,6 +123,15 @@ describe('renderInitSnippet', () => {
     expect(translateRenderedStrToObj(result)).toEqual({
       preserveState: false,
     });
+  });
+
+  it('escapes HTML-sensitive characters without changing option values', () => {
+    const initialQuery = '</script><script>alert("xss")</script>';
+    const result = renderInitSnippet({ initialQuery });
+
+    expect(result).not.toContain('</script>');
+    expect(result).toContain('\\u003C\\u002Fscript\\u003E');
+    expect(translateRenderedStrToObj(result).initialQuery).toBe(initialQuery);
   });
 });
 
@@ -158,7 +167,7 @@ describe('renderAltair', () => {
             total
             select {
              myField1
-             myField2     
+             myField2
             }
           }
         }`,
@@ -166,5 +175,36 @@ describe('renderAltair', () => {
         initialVariables: '{ variable: 1 }',
       })
     ).toMatchSnapshot();
+  });
+
+  it('escapes values interpolated into HTML attributes', () => {
+    vi.spyOn(getAltairHtml, 'default').mockReturnValue(
+      `<html>
+<head>
+<base>
+<style></style>
+</head>
+<body></body>
+</html>`
+    );
+
+    const result = renderAltair({
+      baseURL: '"/><img src=x onerror=alert(1)>',
+      cspNonce: '" onerror="alert(1)',
+    });
+
+    expect(result).toContain(
+      '<base href="&quot;/&gt;&lt;img src=x onerror=alert(1)&gt;">'
+    );
+    expect(result).toContain('<style nonce="&quot; onerror=&quot;alert(1)">');
+    expect(result).not.toContain('<base href=""/><img');
+
+    const separateOptionsResult = renderAltair({
+      baseURL: '"/><img src=x onerror=alert(1)>',
+      serveInitialOptionsInSeperateRequest: true,
+    });
+    expect(separateOptionsResult).toContain(
+      '<base href="&quot;/&gt;&lt;img src=x onerror=alert(1)&gt;">'
+    );
   });
 });

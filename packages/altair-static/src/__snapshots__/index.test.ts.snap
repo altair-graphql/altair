@@ -40,7 +40,7 @@ exports[`renderAltair > should return expected string 1`] = `
     <script type="module" src="[% MAIN_SCRIPT %]"></script>
   <script type="module" nonce="">
     AltairGraphQL.init({
-          endpointURL: \`https://example.com/graphql\`,
+          endpointURL: \`https:\\u002F\\u002Fexample.com\\u002Fgraphql\`,
           initialQuery: \`query {
         Hello
       }\`,
@@ -92,7 +92,7 @@ exports[`renderAltair > should return expected string with $$ 1`] = `
     <script type="module" src="[% MAIN_SCRIPT %]"></script>
   <script type="module" nonce="">
     AltairGraphQL.init({
-          endpointURL: \`https://example.com/graphql\`,
+          endpointURL: \`https:\\u002F\\u002Fexample.com\\u002Fgraphql\`,
           initialQuery: \`{
           MyDomains (
             page: {start: 1, limit: 1000}
@@ -102,7 +102,7 @@ exports[`renderAltair > should return expected string with $$ 1`] = `
             total
             select {
              myField1
-             myField2     
+             myField2
             }
           }
         }\`,
@@ -117,19 +117,19 @@ exports[`renderAltair > should return expected string with $$ 1`] = `
 exports[`renderInitSnippet > should return expected string 1`] = `
 "
     AltairGraphQL.init({
-          endpointURL: \`https://example.com/graphql\`,
+          endpointURL: \`https:\\u002F\\u002Fexample.com\\u002Fgraphql\`,
           initialQuery: \`query {
         Hello
       }\`,
           initialHeaders: {
-            'X-GraphQL-Token': \`asd7-237s-2bdk-nsdk4\`
+            "X-GraphQL-Token": \`asd7-237s-2bdk-nsdk4\`
           },
           initialSettings: {
             theme: \`dark\`,
             language: \`en-US\`,
             addQueryDepthLimit: 3,
             tabSize: 2,
-            'theme.fontsize': 24
+            "theme.fontsize": 24
           },
           persistedSettings: {
             theme: \`light\`
@@ -142,7 +142,7 @@ exports[`renderInitSnippet > should return expected string 1`] = `
 exports[`renderInitSnippet > should return expected string with $$ 1`] = `
 "
     AltairGraphQL.init({
-          endpointURL: \`https://example.com/graphql\`,
+          endpointURL: \`https:\\u002F\\u002Fexample.com\\u002Fgraphql\`,
           initialQuery: \`{
         MyDomains (
           page: {start: 1, limit: 1000}
@@ -152,19 +152,19 @@ exports[`renderInitSnippet > should return expected string with $$ 1`] = `
           total
           select {
            myField1
-           myField2     
+           myField2
           }
         }
       }\`,
           initialHeaders: {
-            'X-GraphQL-Token': \`asd7-237s-2bdk-nsdk4\`
+            "X-GraphQL-Token": \`asd7-237s-2bdk-nsdk4\`
           },
           initialSettings: {
             theme: \`dark\`,
             language: \`en-US\`,
             addQueryDepthLimit: 3,
             tabSize: 2,
-            'theme.fontsize': 24
+            "theme.fontsize": 24
           },
           persistedSettings: {
             theme: \`light\`

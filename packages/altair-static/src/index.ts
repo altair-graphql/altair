@@ -1,6 +1,8 @@
 import { altairConfigOptionsSchema } from 'altair-graphql-core/build/config/options.schema';
 import getAltairHtml from './get-altair-html';
 import type { AltairConfigOptions } from 'altair-graphql-core/build/config/options';
+import escapeHtml from 'escape-html';
+import serialize from 'serialize-javascript';
 
 export interface RenderOptions extends AltairConfigOptions {
   /**
@@ -16,6 +18,19 @@ export interface RenderOptions extends AltairConfigOptions {
   serveInitialOptionsInSeperateRequest?: boolean | string;
 }
 
+const stringToJSLiteral = (value: string) => {
+  const serialized = serialize(value);
+  const escaped = serialized
+    .slice(1, -1)
+    .replace(/\\"/g, '"')
+    .replace(/\\n/g, '\n')
+    .replace(/\\r/g, '\r')
+    .replace(/\\t/g, '\t')
+    .replace(/`/g, '\\`')
+    .replace(/\${/g, '\\${');
+  return `\`${escaped}\``;
+};
+
 function objectToJSLiteral(obj: unknown, indent = 0): string {
   const spaces = '  '.repeat(indent);
   const innerSpaces = '  '.repeat(indent + 1);
@@ -24,17 +39,8 @@ function objectToJSLiteral(obj: unknown, indent = 0): string {
   if (obj === undefined) return 'undefined';
   if (typeof obj === 'boolean') return obj.toString();
   if (typeof obj === 'number') return obj.toString();
+  if (typeof obj === 'string') return stringToJSLiteral(obj);
 
-  // Handle strings - always use template literals
-  if (typeof obj === 'string') {
-    const escaped = obj
-      .replace(/\\/g, '\\\\')
-      .replace(/`/g, '\\`')
-      .replace(/\${/g, '\\${');
-    return '`' + escaped + '`';
-  }
-
-  // Handle arrays
   if (Array.isArray(obj)) {
     if (obj.length === 0) return '[]';
     const items = obj.map(
@@ -43,18 +49,14 @@ function objectToJSLiteral(obj: unknown, indent = 0): string {
     return '[\n' + items.join(',\n') + '\n' + spaces + ']';
   }
 
-  // Handle objects
   if (typeof obj === 'object') {
     const entries = Object.entries(obj);
     if (entries.length === 0) return '{}';
 
     const pairs = entries.map(([key, value]) => {
       const valueStr = objectToJSLiteral(value, indent + 1);
-      // Check if key is a valid JS identifier
       const isValidIdentifier = /^[a-zA-Z_$][a-zA-Z0-9_$]*$/.test(key);
-      const keyStr = isValidIdentifier
-        ? key
-        : `'${key.replace(/\\/g, '\\\\').replace(/'/g, "\\'")}'`;
+      const keyStr = isValidIdentifier ? key : serialize(key);
       return `${innerSpaces}${keyStr}: ${valueStr}`;
     });
 
@@ -101,23 +103,27 @@ export const renderAltair = (options: RenderOptions = {}) => {
           ? options.serveInitialOptionsInSeperateRequest
           : 'initial_options.js';
       return altairHtml
-        .replace(/<base.*>/, `<base href="${baseURL}">`)
-        .replace('<style>', `<style nonce="${options.cspNonce ?? ''}">`)
+        .replace(/<base.*>/, `<base href="${escapeHtml(baseURL)}">`)
+        .replace('<style>', `<style nonce="${escapeHtml(options.cspNonce ?? '')}">`)
         .replace(
           '</body>',
           () =>
-            `<script type="module" nonce="${options.cspNonce ?? ''}" src="${scriptName.replace(/["'<>=]/g, '')}"></script></body>`
+            `<script type="module" nonce="${escapeHtml(
+              options.cspNonce ?? ''
+            )}" src="${scriptName.replace(/["'<>=]/g, '')}"></script></body>`
         );
     }
   }
 
   return altairHtml
-    .replace(/<base.*>/, `<base href="${baseURL}">`)
-    .replace('<style>', `<style nonce="${options.cspNonce ?? ''}">`)
+    .replace(/<base.*>/, `<base href="${escapeHtml(baseURL)}">`)
+    .replace('<style>', `<style nonce="${escapeHtml(options.cspNonce ?? '')}">`)
     .replace(
       '</body>',
       () =>
-        `<script type="module" nonce="${options.cspNonce ?? ''}">${initialOptions}</script></body>`
+        `<script type="module" nonce="${escapeHtml(
+          options.cspNonce ?? ''
+        )}">${initialOptions}</script></body>`
     );
 };
 
