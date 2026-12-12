@@ -40,12 +40,10 @@ exports[`renderAltair > should return expected string 1`] = `
     <script type="module" src="[% MAIN_SCRIPT %]"></script>
   <script type="module" nonce="">
     AltairGraphQL.init({
-          endpointURL: \`https://example.com/graphql\`,
-          initialQuery: \`query {
-        Hello
-      }\`,
-          initialVariables: \`{ variable: 1 }\`
-        }
+    "endpointURL": "https:\\u002F\\u002Fexample.com\\u002Fgraphql",
+    "initialQuery": "query {\\n        Hello\\n      }",
+    "initialVariables": "{ variable: 1 }"
+}
     );
 </script></body>
 </html>
@@ -92,22 +90,10 @@ exports[`renderAltair > should return expected string with $$ 1`] = `
     <script type="module" src="[% MAIN_SCRIPT %]"></script>
   <script type="module" nonce="">
     AltairGraphQL.init({
-          endpointURL: \`https://example.com/graphql\`,
-          initialQuery: \`{
-          MyDomains (
-            page: {start: 1, limit: 1000}
-            where: {AND: [{AND: [{myFilterA: {EQ: "$$"}} {myFilterB: {EQ: "2099-12-31T00:00:00Z"}}, {myFilterC: {EQ: "2024-04-23"}}]}]}
-          ) {
-            pages
-            total
-            select {
-             myField1
-             myField2     
-            }
-          }
-        }\`,
-          initialVariables: \`{ variable: 1 }\`
-        }
+    "endpointURL": "https:\\u002F\\u002Fexample.com\\u002Fgraphql",
+    "initialQuery": "{\\n          MyDomains (\\n            page: {start: 1, limit: 1000}\\n            where: {AND: [{AND: [{myFilterA: {EQ: \\"$$\\"}} {myFilterB: {EQ: \\"2099-12-31T00:00:00Z\\"}}, {myFilterC: {EQ: \\"2024-04-23\\"}}]}]}\\n          ) {\\n            pages\\n            total\\n            select {\\n             myField1\\n             myField2     \\n            }\\n          }\\n        }",
+    "initialVariables": "{ variable: 1 }"
+}
     );
 </script></body>
 </html>
@@ -117,24 +103,22 @@ exports[`renderAltair > should return expected string with $$ 1`] = `
 exports[`renderInitSnippet > should return expected string 1`] = `
 "
     AltairGraphQL.init({
-          endpointURL: \`https://example.com/graphql\`,
-          initialQuery: \`query {
-        Hello
-      }\`,
-          initialHeaders: {
-            'X-GraphQL-Token': \`asd7-237s-2bdk-nsdk4\`
-          },
-          initialSettings: {
-            theme: \`dark\`,
-            language: \`en-US\`,
-            addQueryDepthLimit: 3,
-            tabSize: 2,
-            'theme.fontsize': 24
-          },
-          persistedSettings: {
-            theme: \`light\`
-          }
-        }
+    "endpointURL": "https:\\u002F\\u002Fexample.com\\u002Fgraphql",
+    "initialQuery": "query {\\n        Hello\\n      }",
+    "initialHeaders": {
+        "X-GraphQL-Token": "asd7-237s-2bdk-nsdk4"
+    },
+    "initialSettings": {
+        "theme": "dark",
+        "language": "en-US",
+        "addQueryDepthLimit": 3,
+        "tabSize": 2,
+        "theme.fontsize": 24
+    },
+    "persistedSettings": {
+        "theme": "light"
+    }
+}
     );
 "
 `;
@@ -142,34 +126,22 @@ exports[`renderInitSnippet > should return expected string 1`] = `
 exports[`renderInitSnippet > should return expected string with $$ 1`] = `
 "
     AltairGraphQL.init({
-          endpointURL: \`https://example.com/graphql\`,
-          initialQuery: \`{
-        MyDomains (
-          page: {start: 1, limit: 1000}
-          where: {AND: [{AND: [{myFilterA: {EQ: "$$"}} {myFilterB: {EQ: "2099-12-31T00:00:00Z"}}, {myFilterC: {EQ: "2024-04-23"}}]}]}
-        ) {
-          pages
-          total
-          select {
-           myField1
-           myField2     
-          }
-        }
-      }\`,
-          initialHeaders: {
-            'X-GraphQL-Token': \`asd7-237s-2bdk-nsdk4\`
-          },
-          initialSettings: {
-            theme: \`dark\`,
-            language: \`en-US\`,
-            addQueryDepthLimit: 3,
-            tabSize: 2,
-            'theme.fontsize': 24
-          },
-          persistedSettings: {
-            theme: \`light\`
-          }
-        }
+    "endpointURL": "https:\\u002F\\u002Fexample.com\\u002Fgraphql",
+    "initialQuery": "{\\n        MyDomains (\\n          page: {start: 1, limit: 1000}\\n          where: {AND: [{AND: [{myFilterA: {EQ: \\"$$\\"}} {myFilterB: {EQ: \\"2099-12-31T00:00:00Z\\"}}, {myFilterC: {EQ: \\"2024-04-23\\"}}]}]}\\n        ) {\\n          pages\\n          total\\n          select {\\n           myField1\\n           myField2     \\n          }\\n        }\\n      }",
+    "initialHeaders": {
+        "X-GraphQL-Token": "asd7-237s-2bdk-nsdk4"
+    },
+    "initialSettings": {
+        "theme": "dark",
+        "language": "en-US",
+        "addQueryDepthLimit": 3,
+        "tabSize": 2,
+        "theme.fontsize": 24
+    },
+    "persistedSettings": {
+        "theme": "light"
+    }
+}
     );
 "
 `;

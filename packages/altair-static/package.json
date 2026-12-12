@@ -6,6 +6,7 @@
   "bugs": "https://github.com/altair-graphql/altair/issues",
   "devDependencies": {
     "@altairgraphql/app": "workspace:*",
+    "@types/escape-html": "1.0.4",
     "@types/node": "catalog:",
     "altair-graphql-core": "workspace:*",
     "dts-bundle-generator": "^9.5.1",
@@ -16,6 +17,8 @@
     "vitest": "catalog:"
   },
   "dependencies": {
+    "escape-html": "1.0.3",
+    "serialize-javascript": "7.1.5",
     "zod": "catalog:"
   },
   "engines": {

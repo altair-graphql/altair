@@ -1716,6 +1716,12 @@ importers:
 
   packages/altair-static:
     dependencies:
+      escape-html:
+        specifier: 1.0.3
+        version: 1.0.3
+      serialize-javascript:
+        specifier: 7.1.5
+        version: 7.1.5
       zod:
         specifier: 'catalog:'
         version: 4.1.13
@@ -1723,6 +1729,9 @@ importers:
       '@altairgraphql/app':
         specifier: workspace:*
         version: link:../altair-app
+      '@types/escape-html':
+        specifier: 1.0.4
+        version: 1.0.4
       '@types/node':
         specifier: 'catalog:'
         version: 25.5.0
@@ -7782,6 +7791,9 @@ packages:
   '@types/electron@1.6.12':
     resolution: {integrity: sha512-NIJokDkGv9h+MStCL1IuiL1FOHYVkszoWeNxJtSI5dcEKRGbX83JcVYNAgk019qOQgJkHtz9WdP0CDXvrArrGg==}
     deprecated: This is a stub types definition. electron provides its own type definitions, so you do not need this installed.
+
+  '@types/escape-html@1.0.4':
+    resolution: {integrity: sha512-qZ72SFTgUAZ5a7Tj6kf2SHLetiH5S6f8G5frB2SPQ3EyF02kxdyBFf4Tz4banE3xCgGnKgWLt//a6VuYHKYJTg==}
 
   '@types/eslint-scope@3.7.7':
     resolution: {integrity: sha512-MzMFlSLBqNF2gcHWO0G1vP/YQyfvrxZ0bF+u7mzUdZ1/xK4A4sru+nraZz5i3iEIk1l1uyicaDVTB4QbbEkAYg==}
@@ -17774,6 +17786,10 @@ packages:
   serialize-javascript@6.0.2:
     resolution: {integrity: sha512-Saa1xPByTTq2gdeFZYLLo+RFE35NHZkAbqZeWNd3BpzppeVisAqpDjcp8dyf6uIvEqJRd46jemmyA4iFIeVk8g==}
 
+  serialize-javascript@7.1.5:
+    resolution: {integrity: sha512-8YxzXvpSvNitephSjF3hUd6xaNJJx8IPXFldxorGn38OqGkRzzSjtzoa2R5BD54jZrZ7kIb3df+oeOzWXEQ+bw==}
+    engines: {node: '>=20.0.0'}
+
   serve-static@1.16.3:
     resolution: {integrity: sha512-x0RTqQel6g5SY7Lg6ZreMmsOzncHFU7nhnRWkKgWuMTu5NN0DR5oruckMqRvacAN9d5w6ARnRBXl9xhDCgfMeA==}
     engines: {node: '>= 0.8.0'}
@@ -26473,6 +26489,8 @@ snapshots:
       electron: 38.3.0
     transitivePeerDependencies:
       - supports-color
+
+  '@types/escape-html@1.0.4': {}
 
   '@types/eslint-scope@3.7.7':
     dependencies:
@@ -39238,6 +39256,8 @@ snapshots:
   serialize-javascript@6.0.2:
     dependencies:
       randombytes: 2.1.0
+
+  serialize-javascript@7.1.5: {}
 
   serve-static@1.16.3:
     dependencies:

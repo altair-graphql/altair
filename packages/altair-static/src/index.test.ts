@@ -130,7 +130,7 @@ describe('renderInitSnippet', () => {
     const result = renderInitSnippet({ initialQuery });
 
     expect(result).not.toContain('</script>');
-    expect(result).toContain('\\u003C/script\\u003E');
+    expect(result).toContain('\\u003C\\u002Fscript\\u003E');
     expect(translateRenderedStrToObj(result).initialQuery).toBe(initialQuery);
   });
 });
