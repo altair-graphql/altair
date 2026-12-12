@@ -18,6 +18,54 @@ export interface RenderOptions extends AltairConfigOptions {
   serveInitialOptionsInSeperateRequest?: boolean | string;
 }
 
+const stringToJSLiteral = (value: string) => {
+  const serialized = serialize(value);
+  const escaped = serialized
+    .slice(1, -1)
+    .replace(/\\"/g, '"')
+    .replace(/\\n/g, '\n')
+    .replace(/\\r/g, '\r')
+    .replace(/\\t/g, '\t')
+    .replace(/`/g, '\\`')
+    .replace(/\${/g, '\\${');
+  return `\`${escaped}\``;
+};
+
+function objectToJSLiteral(obj: unknown, indent = 0): string {
+  const spaces = '  '.repeat(indent);
+  const innerSpaces = '  '.repeat(indent + 1);
+
+  if (obj === null) return 'null';
+  if (obj === undefined) return 'undefined';
+  if (typeof obj === 'boolean') return obj.toString();
+  if (typeof obj === 'number') return obj.toString();
+  if (typeof obj === 'string') return stringToJSLiteral(obj);
+
+  if (Array.isArray(obj)) {
+    if (obj.length === 0) return '[]';
+    const items = obj.map(
+      (item) => innerSpaces + objectToJSLiteral(item, indent + 1)
+    );
+    return '[\n' + items.join(',\n') + '\n' + spaces + ']';
+  }
+
+  if (typeof obj === 'object') {
+    const entries = Object.entries(obj);
+    if (entries.length === 0) return '{}';
+
+    const pairs = entries.map(([key, value]) => {
+      const valueStr = objectToJSLiteral(value, indent + 1);
+      const isValidIdentifier = /^[a-zA-Z_$][a-zA-Z0-9_$]*$/.test(key);
+      const keyStr = isValidIdentifier ? key : serialize(key);
+      return `${innerSpaces}${keyStr}: ${valueStr}`;
+    });
+
+    return '{\n' + pairs.join(',\n') + '\n' + spaces + '}';
+  }
+
+  return String(obj);
+}
+
 /**
  * Render Altair Initial options as a string using the provided renderOptions
  * @param renderOptions
@@ -81,7 +129,7 @@ export const renderAltair = (options: RenderOptions = {}) => {
 
 const getRenderedAltairOpts = (renderOptions: RenderOptions, indent = 0) => {
   const opts = altairConfigOptionsSchema.parse(renderOptions);
-  return serialize(opts, { space: indent });
+  return objectToJSLiteral(opts, indent);
 };
 
 export const isSandboxFrame = (path: string) => {

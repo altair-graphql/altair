@@ -67,7 +67,7 @@ describe('renderInitSnippet', () => {
           total
           select {
            myField1
-           myField2     
+           myField2
           }
         }
       }`,
@@ -93,7 +93,7 @@ describe('renderInitSnippet', () => {
           total
           select {
            myField1
-           myField2     
+           myField2
           }
         }
       }`,
@@ -167,7 +167,7 @@ describe('renderAltair', () => {
             total
             select {
              myField1
-             myField2     
+             myField2
             }
           }
         }`,
