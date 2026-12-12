@@ -206,6 +206,11 @@ export class ElectronApp {
               overrideBrowserWindowOptions: {
                 webPreferences: {
                   partition: 'popup',
+                  preload: undefined,
+                  sandbox: true,
+                  webSecurity: true,
+                  nodeIntegration: false,
+                  contextIsolation: true,
                 },
               },
             };
