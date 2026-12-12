@@ -47,6 +47,7 @@ import {
 import { cspAsString } from '../utils/csp';
 import { SENTRY_CSP_REPORT_URI } from '../constants';
 import { InteropStateManager } from '../interop-state-manager';
+import { isTrustedMainWindowSender } from '../utils/ipc-security';
 
 export class WindowManager {
   private instance?: BrowserWindow;
@@ -65,9 +66,15 @@ export class WindowManager {
   private sessionEventsInitialized = false;
 
   private rendererReady = new Promise((resolve) => {
-    ipcMain.once(IPC_EVENT_NAMES.RENDERER_READY, () => {
+    const handleRendererReady = (event: Electron.IpcMainEvent) => {
+      if (!isTrustedMainWindowSender(event, this.instance)) {
+        return;
+      }
+
+      ipcMain.removeListener(IPC_EVENT_NAMES.RENDERER_READY, handleRendererReady);
       resolve(true);
-    });
+    };
+    ipcMain.on(IPC_EVENT_NAMES.RENDERER_READY, handleRendererReady);
   });
 
   constructor(private electronApp: ElectronApp) {}
@@ -156,8 +163,8 @@ export class WindowManager {
   }
 
   private manageEvents() {
-    initMainProcessStoreEvents();
-    initSettingsStoreEvents();
+    initMainProcessStoreEvents(() => this.instance);
+    initSettingsStoreEvents(() => this.instance);
     this.initInstanceEvents();
     this.initSessionEvents();
     this.initIpcEvents();
@@ -170,22 +177,26 @@ export class WindowManager {
     }
     this.ipcEventsInitialized = true;
 
-    ipcMain.on(IPC_EVENT_NAMES.RENDERER_RESTART_APP, () => {
+    ipcMain.on(IPC_EVENT_NAMES.RENDERER_RESTART_APP, (event) => {
+      if (!isTrustedMainWindowSender(event, this.instance)) return;
       app.relaunch();
       app.exit();
     });
 
     ipcMain.handle('reload-window', (e) => {
+      if (!isTrustedMainWindowSender(e, this.instance)) return;
       e.sender.reload();
     });
 
     ipcMain.on(IPC_EVENT_NAMES.RENDERER_SAVE_AUTOBACKUP_DATA, (e, data: string) => {
+      if (!isTrustedMainWindowSender(e, this.instance)) return;
       setAutobackup(data);
     });
 
     ipcMain.on(
       IPC_EVENT_NAMES.RENDERER_SET_INTEROP_APP_STATE,
       (e, interopAppState: InteropAppState) => {
+        if (!isTrustedMainWindowSender(e, this.instance)) return;
         this.interopStateManager?.setState(interopAppState);
       }
     );
@@ -193,7 +204,7 @@ export class WindowManager {
     handleWithCustomErrors(
       IPC_EVENT_NAMES.RENDERER_GET_AUTH_TOKEN,
       async (e, provider: IdentityProvider) => {
-        if (!e.sender || e.sender !== this.instance?.webContents) {
+        if (!isTrustedMainWindowSender(e, this.instance)) {
           throw new Error('untrusted source trying to get auth token');
         }
 
@@ -205,7 +216,7 @@ export class WindowManager {
     handleWithCustomErrors(
       IPC_EVENT_NAMES.RENDERER_GET_AUTOBACKUP_DATA,
       async (e) => {
-        if (!e.sender || e.sender !== this.instance?.webContents) {
+        if (!isTrustedMainWindowSender(e, this.instance)) {
           throw new Error('untrusted source');
         }
 
@@ -216,7 +227,7 @@ export class WindowManager {
     handleWithCustomErrors(
       SETTINGS_STORE_EVENTS.GET_ALTAIR_APP_SETTINGS,
       async (e) => {
-        if (!e.sender || e.sender !== this.instance?.webContents) {
+        if (!isTrustedMainWindowSender(e, this.instance)) {
           throw new Error('untrusted source');
         }
 
@@ -227,7 +238,7 @@ export class WindowManager {
     handleWithCustomErrors(
       SETTINGS_STORE_EVENTS.SET_ALTAIR_APP_SETTINGS,
       async (e, data) => {
-        if (!e.sender || e.sender !== this.instance?.webContents) {
+        if (!isTrustedMainWindowSender(e, this.instance)) {
           throw new Error('untrusted source');
         }
 
@@ -385,7 +396,7 @@ export class WindowManager {
       );
     }
 
-    initUpdateAvailableEvent(this.instance.webContents);
+    initUpdateAvailableEvent(this.instance.webContents, () => this.instance);
     // Prevent the app from navigating away from the app
     this.instance.webContents.on('will-navigate', (e) => e.preventDefault());
 
