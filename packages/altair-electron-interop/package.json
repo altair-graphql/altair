@@ -1,6 +1,6 @@
 {
   "name": "@altairgraphql/electron-interop",
-  "version": "8.5.13",
+  "version": "8.5.14",
   "dependencies": {
     "altair-graphql-core": "workspace:*"
   },
