@@ -1,6 +1,6 @@
 {
   "name": "@altairgraphql/emails",
-  "version": "8.5.14",
+  "version": "8.5.15",
   "main": "dist/index.js",
   "license": "MIT",
   "dependencies": {

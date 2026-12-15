@@ -1,6 +1,6 @@
 {
   "name": "@altairgraphql/electron-settings",
-  "version": "8.5.14",
+  "version": "8.5.15",
   "main": "dist/index.html",
   "license": "MIT",
   "private": true,
