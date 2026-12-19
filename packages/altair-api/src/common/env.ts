@@ -35,10 +35,22 @@ const envSchema = z.object({
   EVENTS_JWT_ACCESS_SECRET: z.string().min(1),
 
   // ── OAuth (required) ───────────────────────────────────────────────
-  GOOGLE_OAUTH_CLIENT_ID: z.string().min(1),
-  GOOGLE_OAUTH_CLIENT_SECRET: z.string().min(1),
-  GITHUB_OAUTH_CLIENT_ID: z.string().min(1),
-  GITHUB_OAUTH_CLIENT_SECRET: z.string().min(1),
+  GOOGLE_OAUTH_CLIENT_ID: z
+    .string()
+    .min(1)
+    .default(process.env.NODE_ENV === 'production' ? '' : 'mockatoo'),
+  GOOGLE_OAUTH_CLIENT_SECRET: z
+    .string()
+    .min(1)
+    .default(process.env.NODE_ENV === 'production' ? '' : 'mockatoo-secret'),
+  GITHUB_OAUTH_CLIENT_ID: z
+    .string()
+    .min(1)
+    .default(process.env.NODE_ENV === 'production' ? '' : 'mockatoo'),
+  GITHUB_OAUTH_CLIENT_SECRET: z
+    .string()
+    .min(1)
+    .default(process.env.NODE_ENV === 'production' ? '' : 'mockatoo-secret'),
 
   // ── AI / LLM ──────────────────────────────────────────────────────
   AI_MODEL_PROVIDER: aiModelProviderSchema.optional(),
