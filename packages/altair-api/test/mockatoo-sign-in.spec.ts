@@ -25,8 +25,8 @@ test('full Mockatoo sign-in', async ({ page }) => {
   await page.goto(
     `${apiUrl}/auth/github/login?state=${encodeURIComponent(redirectUrl)}&code_challenge=${codeChallenge}`
   );
-  await page.getByLabel('Email', { exact: true }).fill(email);
-  await page.getByLabel('Password', { exact: true }).fill(password);
+  await page.locator('input[type="email"]').first().fill(email);
+  await page.locator('input[type="password"]').first().fill(password);
   await page.getByRole('button', { name: 'Log in with password' }).click();
   await page.getByRole('button', { name: 'Authorize', exact: true }).click();
   await expect(page).toHaveURL(/http:\/\/localhost:1234\/\?handoff_code=/);
