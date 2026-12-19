@@ -50,6 +50,3 @@ jobs:
           MOCKATOO_TEST_EMAIL: ${{ secrets.MOCKATOO_TEST_EMAIL }}
           MOCKATOO_TEST_PASSWORD: ${{ secrets.MOCKATOO_TEST_PASSWORD }}
         run: pnpm exec playwright test --config=playwright.mockatoo.config.ts
-      - name: API logs
-        if: always()
-        run: cat /tmp/altair-api.log
