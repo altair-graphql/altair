@@ -38,7 +38,7 @@ jobs:
       - run: pnpm playwright install chromium
       - name: Start API
         run: |
-          nohup env RESEND_API_KEY=re_test pnpm exec dotenv -e packages/altair-api/.env.e2e -- node packages/altair-api/dist/main.js > /tmp/altair-api.log 2>&1 &
+          nohup env RESEND_API_KEY=re_test GITHUB_OAUTH_CLIENT_ID=mockatoo GITHUB_OAUTH_CLIENT_SECRET=mockatoo-secret GOOGLE_OAUTH_CLIENT_ID=mockatoo GOOGLE_OAUTH_CLIENT_SECRET=mockatoo-secret pnpm exec dotenv -e packages/altair-api/.env.e2e -- node packages/altair-api/dist/main.js > /tmp/altair-api.log 2>&1 &
           for attempt in {1..60}; do
             curl --fail --silent http://127.0.0.1:3000/swagger >/dev/null && exit 0
             sleep 2
