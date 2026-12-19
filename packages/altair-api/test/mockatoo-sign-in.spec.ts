@@ -25,6 +25,8 @@ test('full Mockatoo sign-in', async ({ page }) => {
   await page.goto(
     `${apiUrl}/auth/github/login?state=${encodeURIComponent(redirectUrl)}&code_challenge=${codeChallenge}`
   );
+  console.log(`Mockatoo page: ${page.url()} | ${await page.title()}`);
+  console.log((await page.locator('body').innerText()).slice(0, 500));
   await page.locator('input[type="email"]').first().fill(email);
   await page.locator('input[type="password"]').first().fill(password);
   await page.getByRole('button', { name: 'Log in with password' }).click();
