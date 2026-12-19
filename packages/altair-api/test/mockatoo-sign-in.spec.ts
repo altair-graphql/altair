@@ -1,0 +1,33 @@
+import { expect, test } from '@playwright/test';
+
+const apiUrl = 'http://127.0.0.1:3000';
+const redirectUrl = 'http://localhost:1234';
+const codeChallenge = 'a'.repeat(43);
+const email = process.env.MOCKATOO_TEST_EMAIL;
+const password = process.env.MOCKATOO_TEST_PASSWORD;
+
+test('development OAuth redirects to Mockatoo authorize', async ({ page }) => {
+  await page.goto(
+    `${apiUrl}/auth/github/login?state=${encodeURIComponent(redirectUrl)}&code_challenge=${codeChallenge}`
+  );
+
+  await expect(page).toHaveURL(
+    /https:\/\/app\.mockatoo\.globalunderdog\.com\/github\/login\/oauth\/authorize\?/
+  );
+});
+
+test('full Mockatoo sign-in', async ({ page }) => {
+  if (!email || !password) {
+    console.log('::notice::Skipping full sign-in: Mockatoo credentials are absent');
+    test.skip(true, 'MOCKATOO_TEST_EMAIL/PASSWORD are absent');
+  }
+
+  await page.goto(
+    `${apiUrl}/auth/github/login?state=${encodeURIComponent(redirectUrl)}&code_challenge=${codeChallenge}`
+  );
+  await page.getByLabel('Email', { exact: true }).fill(email);
+  await page.getByLabel('Password', { exact: true }).fill(password);
+  await page.getByRole('button', { name: 'Log in with password' }).click();
+  await page.getByRole('button', { name: 'Authorize', exact: true }).click();
+  await expect(page).toHaveURL(/http:\/\/localhost:1234\/\?handoff_code=/);
+});
