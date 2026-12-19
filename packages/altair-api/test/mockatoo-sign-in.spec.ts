@@ -11,8 +11,10 @@ test('development OAuth redirects to Mockatoo authorize', async ({ page }) => {
     `${apiUrl}/auth/github/login?state=${encodeURIComponent(redirectUrl)}&code_challenge=${codeChallenge}`
   );
 
-  await expect(page).toHaveURL(
-    /https:\/\/app\.mockatoo\.globalunderdog\.com\/github\/login\/oauth\/authorize\?/
+  const mockURL = new URL(page.url());
+  expect(mockURL.origin).toBe('https://app.mockatoo.globalunderdog.com');
+  expect(mockURL.searchParams.get('next')).toContain(
+    '/github/login/oauth/authorize'
   );
 });
 
