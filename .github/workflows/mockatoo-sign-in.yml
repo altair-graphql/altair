@@ -33,6 +33,7 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm build:ci
+      - run: pnpm --dir packages/altair-api build
       - run: pnpm --dir packages/altair-api migrate:e2e
       - run: pnpm playwright install chromium
       - name: Start API
