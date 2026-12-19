@@ -38,7 +38,12 @@ jobs:
       - name: Start API
         run: |
           nohup pnpm exec dotenv -e packages/altair-api/.env.e2e -- node packages/altair-api/dist/main.js > /tmp/altair-api.log 2>&1 &
-          pnpm exec wait-on http://127.0.0.1:3000/swagger
+          for attempt in {1..60}; do
+            curl --fail --silent http://127.0.0.1:3000/swagger >/dev/null && exit 0
+            sleep 2
+          done
+          cat /tmp/altair-api.log
+          exit 1
       - name: Run Mockatoo sign-in tests
         env:
           MOCKATOO_TEST_EMAIL: ${{ secrets.MOCKATOO_TEST_EMAIL }}
