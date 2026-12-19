@@ -17,6 +17,9 @@ export class GitHubStrategy extends PassportStrategy(Strategy, 'github') {
     private readonly authService: AuthService,
     readonly configService: ConfigService<Config>
   ) {
+    const useMock = process.env.NODE_ENV !== 'production';
+    const mockOrigin =
+      process.env.MOCKATOO_URL || 'https://app.mockatoo.globalunderdog.com';
     super({
       clientID: configService.getOrThrow('GITHUB_OAUTH_CLIENT_ID', { infer: true }),
       clientSecret: configService.getOrThrow('GITHUB_OAUTH_CLIENT_SECRET', {
@@ -24,6 +27,11 @@ export class GitHubStrategy extends PassportStrategy(Strategy, 'github') {
       }),
       callbackURL: '/auth/github/callback',
       scope: ['user:email'],
+      ...(useMock && {
+        authorizationURL: `${mockOrigin}/github/login/oauth/authorize`,
+        tokenURL: `${mockOrigin}/github/login/oauth/access_token`,
+        userProfileURL: `${mockOrigin}/github/api/v3/user`,
+      }),
     });
   }
 

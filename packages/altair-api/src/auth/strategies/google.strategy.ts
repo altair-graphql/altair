@@ -26,6 +26,9 @@ export class GoogleStrategy extends PassportStrategy(Strategy, 'google') {
     private readonly authService: AuthService,
     readonly configService: ConfigService<Config>
   ) {
+    const useMock = process.env.NODE_ENV !== 'production';
+    const mockOrigin =
+      process.env.MOCKATOO_URL || 'https://app.mockatoo.globalunderdog.com';
     super({
       clientID: configService.getOrThrow('GOOGLE_OAUTH_CLIENT_ID', { infer: true }),
       clientSecret: configService.getOrThrow('GOOGLE_OAUTH_CLIENT_SECRET', {
@@ -33,6 +36,11 @@ export class GoogleStrategy extends PassportStrategy(Strategy, 'google') {
       }),
       callbackURL: '/auth/google/callback',
       scope: ['email', 'profile'],
+      ...(useMock && {
+        authorizationURL: `${mockOrigin}/google/oauth2/v2/auth`,
+        tokenURL: `${mockOrigin}/google/oauth2/v4/token`,
+        userProfileURL: `${mockOrigin}/google/oauth2/v2/userinfo`,
+      }),
     });
   }
 
